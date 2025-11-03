@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CloserAI - Personalized Outreach</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Oxygen, Ubuntu, Cantarell, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      .header {
+        text-align: center;
+        color: white;
+        margin-bottom: 40px;
+      }
+
+      .header h1 {
+        font-size: 3em;
+        margin-bottom: 10px;
+      }
+
+      .header p {
+        font-size: 1.2em;
+        opacity: 0.9;
+      }
+
+      .card {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        margin-bottom: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #333;
+      }
+
+      input[type="text"],
+      input[type="url"],
+      input[type="email"],
+      textarea {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 16px;
+        transition: border-color 0.3s;
+      }
+
+      input:focus,
+      textarea:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+
+      .btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 14px 30px;
+        font-size: 16px;
+        font-weight: 600;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: transform 0.2s;
+        width: 100%;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+      }
+
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .btn-success {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        margin-top: 10px;
+      }
+
+      .loading {
+        text-align: center;
+        padding: 40px;
+        display: none;
+      }
+
+      .spinner {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #667eea;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 20px;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .result {
+        display: none;
+      }
+
+      .email-preview {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        margin-top: 20px;
+      }
+
+      .email-preview h3 {
+        color: #333;
+        margin-bottom: 10px;
+      }
+
+      .email-subject {
+        font-weight: 600;
+        color: #667eea;
+        margin-bottom: 15px;
+      }
+
+      .email-body {
+        white-space: pre-wrap;
+        line-height: 1.6;
+        color: #555;
+      }
+
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin: 20px 0;
+      }
+
+      .metric {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+      }
+
+      .metric-value {
+        font-size: 2em;
+        font-weight: 700;
+        color: #667eea;
+      }
+
+      .metric-label {
+        color: #666;
+        margin-top: 5px;
+      }
+
+      .insights {
+        margin-top: 20px;
+      }
+
+      .insight-section {
+        margin-bottom: 20px;
+      }
+
+      .insight-section h4 {
+        color: #333;
+        margin-bottom: 10px;
+      }
+
+      .insight-list {
+        list-style: none;
+        padding-left: 0;
+      }
+
+      .insight-list li {
+        padding: 10px;
+        background: #f8f9fa;
+        margin-bottom: 8px;
+        border-radius: 6px;
+        border-left: 4px solid #667eea;
+      }
+
+      .alert {
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+      }
+
+      .alert-error {
+        background: #fee;
+        color: #c33;
+        border-left: 4px solid #c33;
+      }
+
+      .alert-success {
+        background: #efe;
+        color: #3c3;
+        border-left: 4px solid #3c3;
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      .send-section {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 2px solid #e0e0e0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🚀 CloserAI</h1>
+        <p>AI-Powered Personalized Outreach</p>
+      </div>
+
+      <div class="card">
+        <h2>Generate Outreach Email</h2>
+        <form id="outreach-form">
+          <div class="form-group">
+            <label for="target_name">Target Name *</label>
+            <input
+              type="text"
+              id="target_name"
+              name="target_name"
+              required
+              placeholder="e.g., John Doe"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="target_company">Target Company *</label>
+            <input
+              type="text"
+              id="target_company"
+              name="target_company"
+              required
+              placeholder="e.g., TechCorp Inc"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="linkedin_url">LinkedIn Profile URL (Optional)</label>
+            <input
+              type="url"
+              id="linkedin_url"
+              name="linkedin_url"
+              placeholder="https://www.linkedin.com/in/johndoe"
+            />
+            <small style="color: #666">Requires Apify API token</small>
+          </div>
+
+          <div class="form-group">
+            <label for="website_url">Company Website (Optional)</label>
+            <input
+              type="url"
+              id="website_url"
+              name="website_url"
+              placeholder="https://example.com"
+            />
+          </div>
+
+          <button type="submit" class="btn" id="generate-btn">
+            Generate Personalized Email
+          </button>
+        </form>
+
+        <div class="loading" id="loading">
+          <div class="spinner"></div>
+          <p>Analyzing target and generating personalized email...</p>
+          <small>This may take 30-60 seconds</small>
+        </div>
+
+        <div class="result" id="result">
+          <h2>Results</h2>
+
+          <div class="metrics">
+            <div class="metric">
+              <div class="metric-value" id="score">-</div>
+              <div class="metric-label">Personalization Score</div>
+            </div>
+            <div class="metric">
+              <div class="metric-value" id="docs-found">-</div>
+              <div class="metric-label">Docs Found</div>
+            </div>
+            <div class="metric">
+              <div class="metric-value" id="data-sources">-</div>
+              <div class="metric-label">Data Sources</div>
+            </div>
+          </div>
+
+          <div class="insights" id="insights">
+            <!-- Insights will be populated here -->
+          </div>
+
+          <div class="email-preview">
+            <h3>📧 Generated Email</h3>
+            <div class="email-subject" id="email-subject"></div>
+            <div class="email-body" id="email-body"></div>
+          </div>
+
+          <div class="send-section">
+            <h3>Send Email</h3>
+            <div class="form-group">
+              <label for="recipient_email">Recipient Email</label>
+              <input
+                type="email"
+                id="recipient_email"
+                name="recipient_email"
+                placeholder="recipient@example.com"
+              />
+            </div>
+            <button type="button" class="btn btn-success" id="send-btn">
+              📤 Send Email
+            </button>
+          </div>
+        </div>
+
+        <div id="alerts"></div>
+      </div>
+    </div>
+
+    <script>
+      const form = document.getElementById("outreach-form");
+      const loading = document.getElementById("loading");
+      const result = document.getElementById("result");
+      const generateBtn = document.getElementById("generate-btn");
+      const sendBtn = document.getElementById("send-btn");
+      const alerts = document.getElementById("alerts");
+
+      let currentEmail = null;
+
+      function showAlert(message, type = "error") {
+        const alert = document.createElement("div");
+        alert.className = `alert alert-${type}`;
+        alert.textContent = message;
+        alerts.appendChild(alert);
+
+        setTimeout(() => {
+          alert.remove();
+        }, 5000);
+      }
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        // Hide previous results
+        result.style.display = "none";
+        alerts.innerHTML = "";
+
+        // Show loading
+        loading.style.display = "block";
+        generateBtn.disabled = true;
+
+        // Collect form data
+        const formData = {
+          target_name: document.getElementById("target_name").value,
+          target_company: document.getElementById("target_company").value,
+          linkedin_url: document.getElementById("linkedin_url").value || null,
+          website_url: document.getElementById("website_url").value || null,
+        };
+
+        try {
+          const response = await fetch("/api/generate", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(formData),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || "Failed to generate email");
+          }
+
+          // Store current email
+          currentEmail = data.email;
+
+          // Display results
+          displayResults(data);
+        } catch (error) {
+          showAlert(error.message, "error");
+        } finally {
+          loading.style.display = "none";
+          generateBtn.disabled = false;
+        }
+      });
+
+      function displayResults(data) {
+        // Update metrics
+        document.getElementById("score").textContent =
+          (data.personalization_score * 100).toFixed(0) + "%";
+        document.getElementById("docs-found").textContent =
+          data.research_summary.docs_found;
+
+        let sources = 0;
+        if (data.research_summary.linkedin_found) sources++;
+        if (data.research_summary.website_scraped) sources++;
+        document.getElementById("data-sources").textContent = sources;
+
+        // Display insights
+        const insightsDiv = document.getElementById("insights");
+        insightsDiv.innerHTML = "";
+
+        if (data.insights.pain_points && data.insights.pain_points.length > 0) {
+          const painSection = document.createElement("div");
+          painSection.className = "insight-section";
+          painSection.innerHTML = "<h4>🎯 Identified Pain Points</h4>";
+          const painList = document.createElement("ul");
+          painList.className = "insight-list";
+          data.insights.pain_points.forEach((point) => {
+            const li = document.createElement("li");
+            li.textContent = point;
+            painList.appendChild(li);
+          });
+          painSection.appendChild(painList);
+          insightsDiv.appendChild(painSection);
+        }
+
+        if (
+          data.insights.talking_points &&
+          data.insights.talking_points.length > 0
+        ) {
+          const talkingSection = document.createElement("div");
+          talkingSection.className = "insight-section";
+          talkingSection.innerHTML = "<h4>💡 Talking Points</h4>";
+          const talkingList = document.createElement("ul");
+          talkingList.className = "insight-list";
+          data.insights.talking_points.forEach((point) => {
+            const li = document.createElement("li");
+            li.textContent = point;
+            talkingList.appendChild(li);
+          });
+          talkingSection.appendChild(talkingList);
+          insightsDiv.appendChild(talkingSection);
+        }
+
+        // Display email
+        document.getElementById("email-subject").textContent =
+          "Subject: " + data.email.subject;
+        document.getElementById("email-body").textContent = data.email.body;
+
+        // Show results
+        result.style.display = "block";
+        result.scrollIntoView({ behavior: "smooth" });
+      }
+
+      sendBtn.addEventListener("click", async () => {
+        const recipientEmail = document.getElementById("recipient_email").value;
+
+        if (!recipientEmail) {
+          showAlert("Please enter a recipient email", "error");
+          return;
+        }
+
+        if (!currentEmail) {
+          showAlert("Please generate an email first", "error");
+          return;
+        }
+
+        sendBtn.disabled = true;
+        sendBtn.textContent = "Sending...";
+
+        try {
+          const response = await fetch("/api/send-email", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              recipient_email: recipientEmail,
+              subject: currentEmail.subject,
+              body: currentEmail.body,
+            }),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || "Failed to send email");
+          }
+
+          showAlert("✅ Email sent successfully!", "success");
+        } catch (error) {
+          showAlert(error.message, "error");
+        } finally {
+          sendBtn.disabled = false;
+          sendBtn.textContent = "📤 Send Email";
+        }
+      });
+
+      // Health check on load
+      fetch("/api/health")
+        .then((res) => res.json())
+        .then((data) => {
+          if (!data.configuration.openai) {
+            showAlert("⚠️ OpenAI API key not configured", "error");
+          }
+          if (!data.configuration.pinecone) {
+            showAlert("⚠️ Pinecone API key not configured", "error");
+          }
+        });
+    </script>
+  </body>
+</html>

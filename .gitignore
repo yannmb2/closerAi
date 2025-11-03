@@ -1,4 +1,2 @@
-*.env
-*.pynb
-*.csv
-*.json
+.env
+*.md

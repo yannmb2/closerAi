@@ -1,0 +1,374 @@
+2025-11-03 10:27:08.726 | INFO     | src.agents.base_agent:__init__:23 - Initialized ResearchAgent
+2025-11-03 10:27:08.737 | INFO     | src.tools.linkedin_scraper:__init__:27 - Apify client initialized successfully
+2025-11-03 10:27:08.739 | INFO     | src.agents.base_agent:__init__:23 - Initialized AnalysisAgent
+2025-11-03 10:27:10.640 | INFO     | src.tools.vector_store:_ensure_index_exists:43 - Creating Pinecone index: closerai
+2025-11-03 10:27:12.666 | ERROR    | src.tools.vector_store:_ensure_index_exists:58 - Error ensuring index exists: (404)
+Reason: Not Found
+HTTP response headers: HTTPHeaderDict({'content-type': 'text/plain; charset=utf-8', 'access-control-allow-origin': '*', 'vary': 'origin,access-control-request-method,access-control-request-headers', 'access-control-expose-headers': '*', 'x-pinecone-api-version': '2025-04', 'x-cloud-trace-context': '213c0dc7b318390c4d29560f630008df', 'date': 'Mon, 03 Nov 2025 09:27:12 GMT', 'server': 'Google Frontend', 'Content-Length': '101', 'Via': '1.1 google', 'Alt-Svc': 'h3=":443"; ma=2592000,h3-29=":443"; ma=2592000'})
+HTTP response body: {"error":{"code":"NOT_FOUND","message":"Resource cloud: aws region: Default not found"},"status":404}
+
+2025-11-03 10:27:12.669 | ERROR    | __main__:generate_email:77 - Error generating email: (404)
+Reason: Not Found
+HTTP response headers: HTTPHeaderDict({'content-type': 'text/plain; charset=utf-8', 'access-control-allow-origin': '*', 'vary': 'origin,access-control-request-method,access-control-request-headers', 'access-control-expose-headers': '*', 'x-pinecone-api-version': '2025-04', 'x-cloud-trace-context': '213c0dc7b318390c4d29560f630008df', 'date': 'Mon, 03 Nov 2025 09:27:12 GMT', 'server': 'Google Frontend', 'Content-Length': '101', 'Via': '1.1 google', 'Alt-Svc': 'h3=":443"; ma=2592000,h3-29=":443"; ma=2592000'})
+HTTP response body: {"error":{"code":"NOT_FOUND","message":"Resource cloud: aws region: Default not found"},"status":404}
+
+2025-11-03 10:41:29.864 | INFO     | src.agents.base_agent:__init__:23 - Initialized ResearchAgent
+2025-11-03 10:41:29.887 | INFO     | src.tools.linkedin_scraper:__init__:27 - Apify client initialized successfully
+2025-11-03 10:41:29.887 | INFO     | src.agents.base_agent:__init__:23 - Initialized AnalysisAgent
+2025-11-03 10:41:31.831 | INFO     | src.tools.vector_store:_ensure_index_exists:55 - Creating Pinecone index: closerai
+2025-11-03 10:41:41.814 | INFO     | src.tools.vector_store:_ensure_index_exists:70 - Index created successfully in region: us-east-1
+2025-11-03 10:41:41.815 | INFO     | src.tools.vector_store:__init__:42 - Vector store initialized successfully
+2025-11-03 10:41:41.816 | INFO     | src.agents.base_agent:__init__:23 - Initialized EmailWriterAgent
+2025-11-03 10:41:41.817 | INFO     | src.agents.base_agent:__init__:23 - Initialized ReviewAgent
+2025-11-03 10:41:41.826 | INFO     | src.workflow.outreach_workflow:run:146 - Starting workflow for Oussema Aribi
+2025-11-03 10:41:41.829 | INFO     | src.workflow.outreach_workflow:_research_node:60 - Executing research node
+2025-11-03 10:41:41.830 | INFO     | src.agents.base_agent:log_step:40 - [ResearchAgent] Starting research phase
+2025-11-03 10:41:41.830 | INFO     | src.agents.base_agent:log_step:40 - [ResearchAgent] Performing web search for additional context
+2025-11-03 10:41:41.830 | INFO     | src.tools.search_tool:search:40 - Searching for: Oussema Aribi Albert School
+2025-11-03 10:41:43.046 | INFO     | src.tools.search_tool:search:70 - Found 5 search results
+2025-11-03 10:41:43.047 | INFO     | src.agents.base_agent:log_step:40 - [ResearchAgent] Research phase completed
+2025-11-03 10:41:43.049 | INFO     | src.workflow.outreach_workflow:_analysis_node:65 - Executing analysis node
+2025-11-03 10:41:43.049 | INFO     | src.agents.base_agent:log_step:40 - [AnalysisAgent] Starting analysis phase
+2025-11-03 10:41:47.494 | INFO     | src.agents.base_agent:log_step:40 - [AnalysisAgent] Matching product features to target needs
+2025-11-03 10:41:47.494 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Efficiency challenges...
+2025-11-03 10:41:49.665 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 10:41:49.666 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Growth concerns...
+2025-11-03 10:41:50.529 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 10:41:50.529 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Market competition...
+2025-11-03 10:41:51.489 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 10:41:51.490 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Professional development...
+2025-11-03 10:41:51.822 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 10:41:51.822 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Innovation...
+2025-11-03 10:41:52.084 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 10:41:52.086 | INFO     | src.agents.base_agent:log_step:40 - [AnalysisAgent] Analysis phase completed
+2025-11-03 10:41:52.086 | INFO     | src.workflow.outreach_workflow:_email_generation_node:70 - Executing email generation node
+2025-11-03 10:41:52.086 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Starting email generation
+2025-11-03 10:41:52.087 | ERROR    | src.workflow.outreach_workflow:run:156 - Workflow error: 'NoneType' object has no attribute 'get'
+2025-11-03 10:43:49.958 | INFO     | src.agents.base_agent:__init__:23 - Initialized ResearchAgent
+2025-11-03 10:43:49.963 | INFO     | src.tools.linkedin_scraper:__init__:27 - Apify client initialized successfully
+2025-11-03 10:43:49.963 | INFO     | src.agents.base_agent:__init__:23 - Initialized AnalysisAgent
+2025-11-03 10:43:51.388 | INFO     | src.tools.vector_store:_ensure_index_exists:72 - Using existing Pinecone index: closerai
+2025-11-03 10:43:53.740 | INFO     | src.tools.vector_store:__init__:42 - Vector store initialized successfully
+2025-11-03 10:43:53.741 | INFO     | src.agents.base_agent:__init__:23 - Initialized EmailWriterAgent
+2025-11-03 10:43:53.742 | INFO     | src.agents.base_agent:__init__:23 - Initialized ReviewAgent
+2025-11-03 10:43:53.747 | INFO     | src.workflow.outreach_workflow:run:146 - Starting workflow for Oussema Aribi
+2025-11-03 10:43:53.748 | INFO     | src.workflow.outreach_workflow:_research_node:60 - Executing research node
+2025-11-03 10:43:53.749 | INFO     | src.agents.base_agent:log_step:40 - [ResearchAgent] Starting research phase
+2025-11-03 10:43:53.749 | INFO     | src.agents.base_agent:log_step:40 - [ResearchAgent] Performing web search for additional context
+2025-11-03 10:43:53.749 | INFO     | src.tools.search_tool:search:40 - Searching for: Oussema Aribi Albert School
+2025-11-03 10:43:55.176 | INFO     | src.tools.search_tool:search:70 - Found 5 search results
+2025-11-03 10:43:55.177 | INFO     | src.agents.base_agent:log_step:40 - [ResearchAgent] Research phase completed
+2025-11-03 10:43:55.177 | INFO     | src.workflow.outreach_workflow:_analysis_node:65 - Executing analysis node
+2025-11-03 10:43:55.178 | INFO     | src.agents.base_agent:log_step:40 - [AnalysisAgent] Starting analysis phase
+2025-11-03 10:44:03.090 | INFO     | src.agents.base_agent:log_step:40 - [AnalysisAgent] Matching product features to target needs
+2025-11-03 10:44:03.091 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Efficiency challenges...
+2025-11-03 10:44:04.672 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 10:44:04.672 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Growth concerns...
+2025-11-03 10:44:04.975 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 10:44:04.976 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Market competition...
+2025-11-03 10:44:05.270 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 10:44:05.270 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Professional development...
+2025-11-03 10:44:05.622 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 10:44:05.623 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Innovation...
+2025-11-03 10:44:05.938 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 10:44:05.938 | INFO     | src.agents.base_agent:log_step:40 - [AnalysisAgent] Analysis phase completed
+2025-11-03 10:44:05.938 | INFO     | src.workflow.outreach_workflow:_email_generation_node:70 - Executing email generation node
+2025-11-03 10:44:05.939 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Starting email generation
+2025-11-03 10:44:05.939 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Error generating email: 'NoneType' object has no attribute 'get'
+2025-11-03 10:44:05.939 | INFO     | src.workflow.outreach_workflow:_review_node:75 - Executing review node
+2025-11-03 10:44:05.940 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Starting email review
+2025-11-03 10:44:18.145 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Improving email based on review
+2025-11-03 10:44:22.267 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Email review completed
+2025-11-03 10:44:22.269 | INFO     | src.workflow.outreach_workflow:_should_retry:96 - Retrying email generation due to low score
+2025-11-03 10:44:22.270 | INFO     | src.workflow.outreach_workflow:_email_generation_node:70 - Executing email generation node
+2025-11-03 10:44:22.270 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Starting email generation
+2025-11-03 10:44:22.270 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Error generating email: 'NoneType' object has no attribute 'get'
+2025-11-03 10:44:22.270 | INFO     | src.workflow.outreach_workflow:_review_node:75 - Executing review node
+2025-11-03 10:44:22.270 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Starting email review
+2025-11-03 10:44:32.730 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Improving email based on review
+2025-11-03 10:44:35.515 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Email review completed
+2025-11-03 10:44:35.516 | INFO     | src.workflow.outreach_workflow:_should_retry:96 - Retrying email generation due to low score
+2025-11-03 10:44:35.517 | INFO     | src.workflow.outreach_workflow:_email_generation_node:70 - Executing email generation node
+2025-11-03 10:44:35.517 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Starting email generation
+2025-11-03 10:44:35.517 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Error generating email: 'NoneType' object has no attribute 'get'
+2025-11-03 10:44:35.517 | INFO     | src.workflow.outreach_workflow:_review_node:75 - Executing review node
+2025-11-03 10:44:35.518 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Starting email review
+2025-11-03 10:44:48.214 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Improving email based on review
+2025-11-03 10:44:57.179 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Email review completed
+2025-11-03 10:44:57.179 | INFO     | src.workflow.outreach_workflow:_should_retry:96 - Retrying email generation due to low score
+2025-11-03 10:44:57.180 | INFO     | src.workflow.outreach_workflow:_email_generation_node:70 - Executing email generation node
+2025-11-03 10:44:57.180 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Starting email generation
+2025-11-03 10:44:57.181 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Error generating email: 'NoneType' object has no attribute 'get'
+2025-11-03 10:44:57.181 | INFO     | src.workflow.outreach_workflow:_review_node:75 - Executing review node
+2025-11-03 10:44:57.183 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Starting email review
+2025-11-03 10:45:07.869 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Improving email based on review
+2025-11-03 10:45:10.729 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Email review completed
+2025-11-03 10:45:10.730 | INFO     | src.workflow.outreach_workflow:_should_retry:96 - Retrying email generation due to low score
+2025-11-03 10:45:10.730 | INFO     | src.workflow.outreach_workflow:_email_generation_node:70 - Executing email generation node
+2025-11-03 10:45:10.731 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Starting email generation
+2025-11-03 10:45:10.731 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Error generating email: 'NoneType' object has no attribute 'get'
+2025-11-03 10:45:10.731 | INFO     | src.workflow.outreach_workflow:_review_node:75 - Executing review node
+2025-11-03 10:45:10.732 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Starting email review
+2025-11-03 10:45:21.897 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Improving email based on review
+2025-11-03 10:45:28.403 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Email review completed
+2025-11-03 10:45:28.404 | INFO     | src.workflow.outreach_workflow:_should_retry:96 - Retrying email generation due to low score
+2025-11-03 10:45:28.405 | INFO     | src.workflow.outreach_workflow:_email_generation_node:70 - Executing email generation node
+2025-11-03 10:45:28.405 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Starting email generation
+2025-11-03 10:45:28.405 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Error generating email: 'NoneType' object has no attribute 'get'
+2025-11-03 10:45:28.405 | INFO     | src.workflow.outreach_workflow:_review_node:75 - Executing review node
+2025-11-03 10:45:28.405 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Starting email review
+2025-11-03 10:45:40.207 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Improving email based on review
+2025-11-03 10:45:42.936 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Email review completed
+2025-11-03 10:45:42.937 | INFO     | src.workflow.outreach_workflow:_should_retry:96 - Retrying email generation due to low score
+2025-11-03 10:45:42.937 | INFO     | src.workflow.outreach_workflow:_email_generation_node:70 - Executing email generation node
+2025-11-03 10:45:42.939 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Starting email generation
+2025-11-03 10:45:42.939 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Error generating email: 'NoneType' object has no attribute 'get'
+2025-11-03 10:45:42.940 | INFO     | src.workflow.outreach_workflow:_review_node:75 - Executing review node
+2025-11-03 10:45:42.940 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Starting email review
+2025-11-03 10:45:53.348 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Improving email based on review
+2025-11-03 10:45:56.598 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Email review completed
+2025-11-03 10:45:56.598 | INFO     | src.workflow.outreach_workflow:_should_retry:96 - Retrying email generation due to low score
+2025-11-03 10:45:56.599 | INFO     | src.workflow.outreach_workflow:_email_generation_node:70 - Executing email generation node
+2025-11-03 10:45:56.599 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Starting email generation
+2025-11-03 10:45:56.600 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Error generating email: 'NoneType' object has no attribute 'get'
+2025-11-03 10:45:56.600 | INFO     | src.workflow.outreach_workflow:_review_node:75 - Executing review node
+2025-11-03 10:45:56.600 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Starting email review
+2025-11-03 10:46:06.451 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Improving email based on review
+2025-11-03 10:46:11.471 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Email review completed
+2025-11-03 10:46:11.471 | INFO     | src.workflow.outreach_workflow:_should_retry:96 - Retrying email generation due to low score
+2025-11-03 10:46:11.472 | INFO     | src.workflow.outreach_workflow:_email_generation_node:70 - Executing email generation node
+2025-11-03 10:46:11.473 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Starting email generation
+2025-11-03 10:46:11.473 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Error generating email: 'NoneType' object has no attribute 'get'
+2025-11-03 10:46:11.474 | INFO     | src.workflow.outreach_workflow:_review_node:75 - Executing review node
+2025-11-03 10:46:11.474 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Starting email review
+2025-11-03 10:46:24.888 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Improving email based on review
+2025-11-03 10:46:30.745 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Email review completed
+2025-11-03 10:46:30.745 | INFO     | src.workflow.outreach_workflow:_should_retry:96 - Retrying email generation due to low score
+2025-11-03 10:46:30.746 | INFO     | src.workflow.outreach_workflow:_email_generation_node:70 - Executing email generation node
+2025-11-03 10:46:30.746 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Starting email generation
+2025-11-03 10:46:30.747 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Error generating email: 'NoneType' object has no attribute 'get'
+2025-11-03 10:46:30.747 | INFO     | src.workflow.outreach_workflow:_review_node:75 - Executing review node
+2025-11-03 10:46:30.747 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Starting email review
+2025-11-03 10:46:41.555 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Improving email based on review
+2025-11-03 10:46:45.864 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Email review completed
+2025-11-03 10:46:45.864 | INFO     | src.workflow.outreach_workflow:_should_retry:96 - Retrying email generation due to low score
+2025-11-03 10:46:45.865 | INFO     | src.workflow.outreach_workflow:_email_generation_node:70 - Executing email generation node
+2025-11-03 10:46:45.866 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Starting email generation
+2025-11-03 10:46:45.866 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Error generating email: 'NoneType' object has no attribute 'get'
+2025-11-03 10:46:45.867 | INFO     | src.workflow.outreach_workflow:_review_node:75 - Executing review node
+2025-11-03 10:46:45.867 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Starting email review
+2025-11-03 10:46:58.192 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Improving email based on review
+2025-11-03 10:47:01.941 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Email review completed
+2025-11-03 10:47:01.942 | INFO     | src.workflow.outreach_workflow:_should_retry:96 - Retrying email generation due to low score
+2025-11-03 10:47:01.942 | INFO     | src.workflow.outreach_workflow:_email_generation_node:70 - Executing email generation node
+2025-11-03 10:47:01.942 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Starting email generation
+2025-11-03 10:47:01.942 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Error generating email: 'NoneType' object has no attribute 'get'
+2025-11-03 10:47:01.944 | ERROR    | src.workflow.outreach_workflow:run:156 - Workflow error: Recursion limit of 25 reached without hitting a stop condition. You can increase the limit by setting the `recursion_limit` config key.
+For troubleshooting, visit: https://python.langchain.com/docs/troubleshooting/errors/GRAPH_RECURSION_LIMIT
+2025-11-03 11:03:13.076 | INFO     | src.agents.base_agent:__init__:23 - Initialized ResearchAgent
+2025-11-03 11:03:13.080 | INFO     | src.tools.linkedin_scraper:__init__:27 - Apify client initialized successfully
+2025-11-03 11:03:13.081 | INFO     | src.agents.base_agent:__init__:23 - Initialized AnalysisAgent
+2025-11-03 11:03:14.569 | INFO     | src.tools.vector_store:_ensure_index_exists:72 - Using existing Pinecone index: closerai
+2025-11-03 11:03:17.624 | INFO     | src.tools.vector_store:__init__:42 - Vector store initialized successfully
+2025-11-03 11:03:17.625 | INFO     | src.agents.base_agent:__init__:23 - Initialized EmailWriterAgent
+2025-11-03 11:03:17.625 | INFO     | src.agents.base_agent:__init__:23 - Initialized ReviewAgent
+2025-11-03 11:03:17.630 | INFO     | src.workflow.outreach_workflow:run:164 - Starting workflow for Oussema Aribi
+2025-11-03 11:03:17.633 | INFO     | src.workflow.outreach_workflow:_research_node:60 - Executing research node
+2025-11-03 11:03:17.633 | INFO     | src.agents.base_agent:log_step:40 - [ResearchAgent] Starting research phase
+2025-11-03 11:03:17.633 | INFO     | src.agents.base_agent:log_step:40 - [ResearchAgent] Performing web search for additional context
+2025-11-03 11:03:17.633 | INFO     | src.tools.search_tool:search:40 - Searching for: Oussema Aribi Albert School
+2025-11-03 11:03:18.843 | INFO     | src.tools.search_tool:search:70 - Found 5 search results
+2025-11-03 11:03:18.843 | INFO     | src.agents.base_agent:log_step:40 - [ResearchAgent] Research phase completed
+2025-11-03 11:03:18.844 | INFO     | src.workflow.outreach_workflow:_analysis_node:65 - Executing analysis node
+2025-11-03 11:03:18.845 | INFO     | src.agents.base_agent:log_step:40 - [AnalysisAgent] Starting analysis phase
+2025-11-03 11:03:22.326 | INFO     | src.agents.base_agent:log_step:40 - [AnalysisAgent] Matching product features to target needs
+2025-11-03 11:03:22.326 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Efficiency challenges...
+2025-11-03 11:03:24.008 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 11:03:24.008 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Growth concerns...
+2025-11-03 11:03:24.538 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 11:03:24.538 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Market competition...
+2025-11-03 11:03:25.268 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 11:03:25.268 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Professional development...
+2025-11-03 11:03:25.556 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 11:03:25.556 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Innovation...
+2025-11-03 11:03:26.012 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 11:03:26.012 | INFO     | src.agents.base_agent:log_step:40 - [AnalysisAgent] Analysis phase completed
+2025-11-03 11:03:26.013 | INFO     | src.workflow.outreach_workflow:_email_generation_node:70 - Executing email generation node
+2025-11-03 11:03:26.013 | INFO     | src.workflow.outreach_workflow:_email_generation_node:71 - State keys: ['target_name', 'target_company', 'target_linkedin_url', 'target_website', 'product_docs_query', 'target_profile', 'linkedin_data', 'website_content', 'blog_posts', 'recent_activities', 'talking_points', 'pain_points', 'interests', 'product_matches', 'email_draft', 'email_subject', 'personalization_score', 'review_feedback', 'final_email', 'final_subject', 'messages', 'current_step', 'error', 'retry_count']
+2025-11-03 11:03:26.013 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Starting email generation
+2025-11-03 11:03:26.014 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Error generating email: 'NoneType' object has no attribute 'get'
+2025-11-03 11:03:26.014 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Stack trace: Traceback (most recent call last):
+  File "C:\Users\Oussema\Downloads\closerAi\src\agents\email_writer_agent.py", line 43, in execute
+    context = self._build_email_context(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Oussema\Downloads\closerAi\src\agents\email_writer_agent.py", line 104, in _build_email_context
+    "headline": linkedin_data.get("headline", ""),
+                ^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'get'
+
+2025-11-03 11:03:26.015 | INFO     | src.workflow.outreach_workflow:_review_node:87 - Executing review node
+2025-11-03 11:03:26.015 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Starting email review
+2025-11-03 11:03:44.148 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Email approved as-is
+2025-11-03 11:03:44.148 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Email review completed
+2025-11-03 11:03:44.149 | INFO     | src.workflow.outreach_workflow:_should_retry:109 - Ending workflow - error: True, retries: 0
+2025-11-03 11:03:44.150 | INFO     | src.workflow.outreach_workflow:run:173 - Workflow completed successfully
+2025-11-03 11:04:36.479 | INFO     | src.agents.base_agent:__init__:23 - Initialized ResearchAgent
+2025-11-03 11:04:36.484 | INFO     | src.tools.linkedin_scraper:__init__:27 - Apify client initialized successfully
+2025-11-03 11:04:36.485 | INFO     | src.agents.base_agent:__init__:23 - Initialized AnalysisAgent
+2025-11-03 11:04:38.992 | INFO     | src.tools.vector_store:_ensure_index_exists:72 - Using existing Pinecone index: closerai
+2025-11-03 11:04:39.717 | INFO     | src.tools.vector_store:__init__:42 - Vector store initialized successfully
+2025-11-03 11:04:39.718 | INFO     | src.agents.base_agent:__init__:23 - Initialized EmailWriterAgent
+2025-11-03 11:04:39.719 | INFO     | src.agents.base_agent:__init__:23 - Initialized ReviewAgent
+2025-11-03 11:04:39.724 | INFO     | src.workflow.outreach_workflow:run:164 - Starting workflow for Oussema Aribi
+2025-11-03 11:04:39.725 | INFO     | src.workflow.outreach_workflow:_research_node:60 - Executing research node
+2025-11-03 11:04:39.725 | INFO     | src.agents.base_agent:log_step:40 - [ResearchAgent] Starting research phase
+2025-11-03 11:04:39.726 | INFO     | src.agents.base_agent:log_step:40 - [ResearchAgent] Performing web search for additional context
+2025-11-03 11:04:39.726 | INFO     | src.tools.search_tool:search:40 - Searching for: Oussema Aribi Albert School
+2025-11-03 11:04:40.914 | INFO     | src.tools.search_tool:search:70 - Found 5 search results
+2025-11-03 11:04:40.914 | INFO     | src.agents.base_agent:log_step:40 - [ResearchAgent] Research phase completed
+2025-11-03 11:04:40.916 | INFO     | src.workflow.outreach_workflow:_analysis_node:65 - Executing analysis node
+2025-11-03 11:04:40.916 | INFO     | src.agents.base_agent:log_step:40 - [AnalysisAgent] Starting analysis phase
+2025-11-03 11:04:43.980 | INFO     | src.agents.base_agent:log_step:40 - [AnalysisAgent] Matching product features to target needs
+2025-11-03 11:04:43.980 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Efficiency challenges...
+2025-11-03 11:04:45.603 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 11:04:45.604 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Growth concerns...
+2025-11-03 11:04:46.115 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 11:04:46.115 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Market competition...
+2025-11-03 11:04:46.486 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 11:04:46.487 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Professional development...
+2025-11-03 11:04:46.789 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 11:04:46.790 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Innovation...
+2025-11-03 11:04:47.365 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 11:04:47.365 | INFO     | src.agents.base_agent:log_step:40 - [AnalysisAgent] Analysis phase completed
+2025-11-03 11:04:47.366 | INFO     | src.workflow.outreach_workflow:_email_generation_node:70 - Executing email generation node
+2025-11-03 11:04:47.366 | INFO     | src.workflow.outreach_workflow:_email_generation_node:71 - State keys: ['target_name', 'target_company', 'target_linkedin_url', 'target_website', 'product_docs_query', 'target_profile', 'linkedin_data', 'website_content', 'blog_posts', 'recent_activities', 'talking_points', 'pain_points', 'interests', 'product_matches', 'email_draft', 'email_subject', 'personalization_score', 'review_feedback', 'final_email', 'final_subject', 'messages', 'current_step', 'error', 'retry_count']
+2025-11-03 11:04:47.367 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Starting email generation
+2025-11-03 11:04:50.949 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Email generation completed
+2025-11-03 11:04:50.950 | INFO     | src.workflow.outreach_workflow:_review_node:87 - Executing review node
+2025-11-03 11:04:50.950 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Starting email review
+2025-11-03 11:05:01.960 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Email approved as-is
+2025-11-03 11:05:01.962 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Email review completed
+2025-11-03 11:05:01.963 | INFO     | src.workflow.outreach_workflow:_should_retry:118 - Workflow complete
+2025-11-03 11:05:01.964 | INFO     | src.workflow.outreach_workflow:run:173 - Workflow completed successfully
+2025-11-03 11:06:55.988 | INFO     | src.agents.base_agent:__init__:23 - Initialized ResearchAgent
+2025-11-03 11:06:55.993 | INFO     | src.tools.linkedin_scraper:__init__:27 - Apify client initialized successfully
+2025-11-03 11:06:55.994 | INFO     | src.agents.base_agent:__init__:23 - Initialized AnalysisAgent
+2025-11-03 11:06:57.497 | INFO     | src.tools.vector_store:_ensure_index_exists:72 - Using existing Pinecone index: closerai
+2025-11-03 11:07:00.744 | INFO     | src.tools.vector_store:__init__:42 - Vector store initialized successfully
+2025-11-03 11:07:00.744 | INFO     | src.agents.base_agent:__init__:23 - Initialized EmailWriterAgent
+2025-11-03 11:07:00.744 | INFO     | src.agents.base_agent:__init__:23 - Initialized ReviewAgent
+2025-11-03 11:07:00.750 | INFO     | src.workflow.outreach_workflow:run:164 - Starting workflow for Oussema Aribi
+2025-11-03 11:07:00.752 | INFO     | src.workflow.outreach_workflow:_research_node:60 - Executing research node
+2025-11-03 11:07:00.752 | INFO     | src.agents.base_agent:log_step:40 - [ResearchAgent] Starting research phase
+2025-11-03 11:07:00.752 | INFO     | src.agents.base_agent:log_step:40 - [ResearchAgent] Performing web search for additional context
+2025-11-03 11:07:00.752 | INFO     | src.tools.search_tool:search:40 - Searching for: Oussema Aribi Albert School
+2025-11-03 11:07:01.763 | INFO     | src.tools.search_tool:search:70 - Found 5 search results
+2025-11-03 11:07:01.764 | INFO     | src.agents.base_agent:log_step:40 - [ResearchAgent] Research phase completed
+2025-11-03 11:07:01.766 | INFO     | src.workflow.outreach_workflow:_analysis_node:65 - Executing analysis node
+2025-11-03 11:07:01.766 | INFO     | src.agents.base_agent:log_step:40 - [AnalysisAgent] Starting analysis phase
+2025-11-03 11:07:04.459 | INFO     | src.agents.base_agent:log_step:40 - [AnalysisAgent] Matching product features to target needs
+2025-11-03 11:07:04.459 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Efficiency challenges...
+2025-11-03 11:07:05.904 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 11:07:05.905 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Growth concerns...
+2025-11-03 11:07:06.359 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 11:07:06.359 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Market competition...
+2025-11-03 11:07:06.764 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 11:07:06.764 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Professional development...
+2025-11-03 11:07:07.160 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 11:07:07.160 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Innovation...
+2025-11-03 11:07:07.470 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 11:07:07.470 | INFO     | src.agents.base_agent:log_step:40 - [AnalysisAgent] Analysis phase completed
+2025-11-03 11:07:07.471 | INFO     | src.workflow.outreach_workflow:_email_generation_node:70 - Executing email generation node
+2025-11-03 11:07:07.472 | INFO     | src.workflow.outreach_workflow:_email_generation_node:71 - State keys: ['target_name', 'target_company', 'target_linkedin_url', 'target_website', 'product_docs_query', 'target_profile', 'linkedin_data', 'website_content', 'blog_posts', 'recent_activities', 'talking_points', 'pain_points', 'interests', 'product_matches', 'email_draft', 'email_subject', 'personalization_score', 'review_feedback', 'final_email', 'final_subject', 'messages', 'current_step', 'error', 'retry_count']
+2025-11-03 11:07:07.472 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Starting email generation
+2025-11-03 11:07:14.295 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Email generation completed
+2025-11-03 11:07:14.296 | INFO     | src.workflow.outreach_workflow:_review_node:87 - Executing review node
+2025-11-03 11:07:14.296 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Starting email review
+2025-11-03 11:07:26.122 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Email approved as-is
+2025-11-03 11:07:26.122 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Email review completed
+2025-11-03 11:07:26.123 | INFO     | src.workflow.outreach_workflow:_should_retry:118 - Workflow complete
+2025-11-03 11:07:26.123 | INFO     | src.workflow.outreach_workflow:run:173 - Workflow completed successfully
+2025-11-03 11:08:27.527 | INFO     | src.tools.email_sender:send_email:68 - Connecting to smtp.gmail.com:465...
+2025-11-03 11:08:27.960 | INFO     | src.tools.email_sender:send_email:71 - Logging in...
+2025-11-03 11:08:28.218 | INFO     | src.tools.email_sender:send_email:74 - Sending email to ouzema@yahoo.com...
+2025-11-03 11:08:29.262 | SUCCESS  | src.tools.email_sender:send_email:78 - Email sent successfully to ouzema@yahoo.com
+2025-11-03 16:00:14.036 | INFO     | src.agents.base_agent:__init__:23 - Initialized ResearchAgent
+2025-11-03 16:00:14.059 | INFO     | src.tools.linkedin_scraper:__init__:27 - Apify client initialized successfully
+2025-11-03 16:00:14.060 | INFO     | src.agents.base_agent:__init__:23 - Initialized AnalysisAgent
+2025-11-03 16:00:17.573 | INFO     | src.tools.vector_store:_ensure_index_exists:72 - Using existing Pinecone index: closerai
+2025-11-03 16:00:19.367 | INFO     | src.tools.vector_store:__init__:42 - Vector store initialized successfully
+2025-11-03 16:00:19.367 | INFO     | src.agents.base_agent:__init__:23 - Initialized EmailWriterAgent
+2025-11-03 16:00:19.368 | INFO     | src.agents.base_agent:__init__:23 - Initialized ReviewAgent
+2025-11-03 16:00:19.373 | INFO     | src.workflow.outreach_workflow:run:164 - Starting workflow for Andrew Ng
+2025-11-03 16:00:19.375 | INFO     | src.workflow.outreach_workflow:_research_node:60 - Executing research node
+2025-11-03 16:00:19.375 | INFO     | src.agents.base_agent:log_step:40 - [ResearchAgent] Starting research phase
+2025-11-03 16:00:19.377 | INFO     | src.agents.base_agent:log_step:40 - [ResearchAgent] Performing web search for additional context
+2025-11-03 16:00:19.377 | INFO     | src.tools.search_tool:search:40 - Searching for: Andrew Ng Deeplearning.ai
+2025-11-03 16:00:20.757 | INFO     | src.tools.search_tool:search:70 - Found 5 search results
+2025-11-03 16:00:20.758 | INFO     | src.agents.base_agent:log_step:40 - [ResearchAgent] Research phase completed
+2025-11-03 16:00:20.759 | INFO     | src.workflow.outreach_workflow:_analysis_node:65 - Executing analysis node
+2025-11-03 16:00:20.759 | INFO     | src.agents.base_agent:log_step:40 - [AnalysisAgent] Starting analysis phase
+2025-11-03 16:00:26.473 | INFO     | src.agents.base_agent:log_step:40 - [AnalysisAgent] Matching product features to target needs
+2025-11-03 16:00:26.473 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Efficiency challenges...
+2025-11-03 16:00:28.890 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 16:00:28.891 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Growth concerns...
+2025-11-03 16:00:29.496 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 16:00:29.496 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Market competition...
+2025-11-03 16:00:29.886 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 16:00:29.886 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Professional development...
+2025-11-03 16:00:30.836 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 16:00:30.836 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Innovation...
+2025-11-03 16:00:31.834 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 16:00:31.834 | INFO     | src.agents.base_agent:log_step:40 - [AnalysisAgent] Analysis phase completed
+2025-11-03 16:00:31.835 | INFO     | src.workflow.outreach_workflow:_email_generation_node:70 - Executing email generation node
+2025-11-03 16:00:31.835 | INFO     | src.workflow.outreach_workflow:_email_generation_node:71 - State keys: ['target_name', 'target_company', 'target_linkedin_url', 'target_website', 'product_docs_query', 'target_profile', 'linkedin_data', 'website_content', 'blog_posts', 'recent_activities', 'talking_points', 'pain_points', 'interests', 'product_matches', 'email_draft', 'email_subject', 'personalization_score', 'review_feedback', 'final_email', 'final_subject', 'messages', 'current_step', 'error', 'retry_count']
+2025-11-03 16:00:31.835 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Starting email generation
+2025-11-03 16:00:37.688 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Email generation completed
+2025-11-03 16:00:37.689 | INFO     | src.workflow.outreach_workflow:_review_node:87 - Executing review node
+2025-11-03 16:00:37.689 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Starting email review
+2025-11-03 16:00:49.738 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Email approved as-is
+2025-11-03 16:00:49.738 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Email review completed
+2025-11-03 16:00:49.739 | INFO     | src.workflow.outreach_workflow:_should_retry:118 - Workflow complete
+2025-11-03 16:00:49.739 | INFO     | src.workflow.outreach_workflow:run:173 - Workflow completed successfully
+2025-11-03 16:37:48.044 | INFO     | src.tools.email_sender:send_email:68 - Connecting to smtp.gmail.com:465...
+2025-11-03 16:37:48.391 | INFO     | src.tools.email_sender:send_email:71 - Logging in...
+2025-11-03 16:37:48.709 | INFO     | src.tools.email_sender:send_email:74 - Sending email to ouzema@yahoo.com...
+2025-11-03 16:37:49.498 | SUCCESS  | src.tools.email_sender:send_email:78 - Email sent successfully to ouzema@yahoo.com
+2025-11-03 16:41:01.677 | INFO     | src.agents.base_agent:__init__:23 - Initialized ResearchAgent
+2025-11-03 16:41:01.731 | INFO     | src.tools.linkedin_scraper:__init__:27 - Apify client initialized successfully
+2025-11-03 16:41:01.733 | INFO     | src.agents.base_agent:__init__:23 - Initialized AnalysisAgent
+2025-11-03 16:41:05.172 | INFO     | src.tools.vector_store:_ensure_index_exists:72 - Using existing Pinecone index: closerai
+2025-11-03 16:41:05.175 | INFO     | src.tools.vector_store:__init__:42 - Vector store initialized successfully
+2025-11-03 16:41:05.176 | INFO     | src.agents.base_agent:__init__:23 - Initialized EmailWriterAgent
+2025-11-03 16:41:05.177 | INFO     | src.agents.base_agent:__init__:23 - Initialized ReviewAgent
+2025-11-03 16:41:05.216 | INFO     | src.workflow.outreach_workflow:run:164 - Starting workflow for Sam Altman
+2025-11-03 16:41:05.223 | INFO     | src.workflow.outreach_workflow:_research_node:60 - Executing research node
+2025-11-03 16:41:05.224 | INFO     | src.agents.base_agent:log_step:40 - [ResearchAgent] Starting research phase
+2025-11-03 16:41:05.224 | INFO     | src.agents.base_agent:log_step:40 - [ResearchAgent] Performing web search for additional context
+2025-11-03 16:41:05.224 | INFO     | src.tools.search_tool:search:40 - Searching for: Sam Altman Openai
+2025-11-03 16:41:06.892 | INFO     | src.tools.search_tool:search:70 - Found 5 search results
+2025-11-03 16:41:06.893 | INFO     | src.agents.base_agent:log_step:40 - [ResearchAgent] Research phase completed
+2025-11-03 16:41:06.894 | INFO     | src.workflow.outreach_workflow:_analysis_node:65 - Executing analysis node
+2025-11-03 16:41:06.895 | INFO     | src.agents.base_agent:log_step:40 - [AnalysisAgent] Starting analysis phase
+2025-11-03 16:41:11.903 | INFO     | src.agents.base_agent:log_step:40 - [AnalysisAgent] Matching product features to target needs
+2025-11-03 16:41:11.904 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Efficiency challenges...
+2025-11-03 16:41:13.469 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 16:41:13.469 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Growth concerns...
+2025-11-03 16:41:14.019 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 16:41:14.019 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Market competition...
+2025-11-03 16:41:14.894 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 16:41:14.895 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Professional development...
+2025-11-03 16:41:15.479 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 16:41:15.479 | INFO     | src.tools.vector_store:similarity_search:140 - Searching for: Innovation...
+2025-11-03 16:41:15.921 | INFO     | src.tools.vector_store:similarity_search:149 - Found 0 relevant documents
+2025-11-03 16:41:15.921 | INFO     | src.agents.base_agent:log_step:40 - [AnalysisAgent] Analysis phase completed
+2025-11-03 16:41:15.925 | INFO     | src.workflow.outreach_workflow:_email_generation_node:70 - Executing email generation node
+2025-11-03 16:41:15.925 | INFO     | src.workflow.outreach_workflow:_email_generation_node:71 - State keys: ['target_name', 'target_company', 'target_linkedin_url', 'target_website', 'product_docs_query', 'target_profile', 'linkedin_data', 'website_content', 'blog_posts', 'recent_activities', 'talking_points', 'pain_points', 'interests', 'product_matches', 'email_draft', 'email_subject', 'personalization_score', 'review_feedback', 'final_email', 'final_subject', 'messages', 'current_step', 'error', 'retry_count']
+2025-11-03 16:41:15.926 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Starting email generation
+2025-11-03 16:41:20.150 | INFO     | src.agents.base_agent:log_step:40 - [EmailWriterAgent] Email generation completed
+2025-11-03 16:41:20.152 | INFO     | src.workflow.outreach_workflow:_review_node:87 - Executing review node
+2025-11-03 16:41:20.152 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Starting email review
+2025-11-03 16:41:32.762 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Email approved as-is
+2025-11-03 16:41:32.762 | INFO     | src.agents.base_agent:log_step:40 - [ReviewAgent] Email review completed
+2025-11-03 16:41:32.763 | INFO     | src.workflow.outreach_workflow:_should_retry:118 - Workflow complete
+2025-11-03 16:41:32.765 | INFO     | src.workflow.outreach_workflow:run:173 - Workflow completed successfully
