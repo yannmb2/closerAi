@@ -2,11 +2,13 @@ import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 import socket
-
+from dotenv import load_dotenv
+import os
 # Your credentials
-SMTP_USER = "maribi@albertschool.com"
-SMTP_PASSWORD = "qipk tgnd fsxf lhsi"  # 16-char app password
-TO_EMAIL = "ouzema@yahoo.com"
+load_dotenv()
+SMTP_USER = os.getenv("SMTP_USER")
+SMTP_PASSWORD = os.getenv("SMTP_PASSWORD") # 16-char app password
+TO_EMAIL = input("Enter email:")
 
 # Test different configurations
 configs = [
