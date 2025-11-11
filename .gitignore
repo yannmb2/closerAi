@@ -1,3 +1,5 @@
 .env
 *.md
 poetry.lock
+*.pyc
+*.log

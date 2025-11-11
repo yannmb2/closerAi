@@ -23,10 +23,10 @@ async def main():
     
     # Example input data
     input_data = {
-        "target_name": "John Doe",
-        "target_company": "TechCorp Inc.",
-        "target_linkedin_url": "https://www.linkedin.com/in/johndoe",
-        "target_website": "https://www.techcorp.com",
+        "target_name": "Andrew Ng",
+        "target_company": "Deep learning AI",
+        "target_linkedin_url": "https://www.linkedin.com/in/andrewyng/",
+        "target_website": "https://www.deeplearning.ai/",
         "product_docs_query": "automation tools for sales teams"
     }
     
