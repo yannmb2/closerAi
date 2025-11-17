@@ -14,6 +14,7 @@ class AgentState(TypedDict):
     target_linkedin_url: Optional[str]
     target_website: Optional[str]
     product_docs_query: Optional[str]
+    proposal_content: Optional[str]  # NEW: User's proposal/offer content
     
     # Research phase outputs
     target_profile: Optional[Dict]
@@ -37,6 +38,12 @@ class AgentState(TypedDict):
     review_feedback: Optional[str]
     final_email: Optional[str]
     final_subject: Optional[str]
+    
+    # Human-in-the-loop phase
+    human_feedback: Optional[str]
+    human_approved: Optional[bool]
+    feedback_iteration: int
+    awaiting_human_review: bool
     
     # Workflow control
     messages: Annotated[List[str], operator.add]

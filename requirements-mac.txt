@@ -1,0 +1,66 @@
+# Core LangChain and LangGraph - Flexible versions for Python 3.13
+langchain
+langchain-community
+langchain-core
+langgraph
+langchain-openai
+
+# Vector Store and Embeddings
+pinecone-client
+langchain-pinecone
+
+# Web Scraping and Data Extraction
+beautifulsoup4
+selenium
+playwright
+trafilatura
+newspaper3k
+
+# LinkedIn and Social Media APIs (Apify)
+apify-client
+tweepy
+
+# Document Processing
+pypdf
+python-docx
+unstructured
+markdown
+
+# HTTP and API Clients
+httpx
+requests
+aiohttp
+
+# Data Processing
+pandas
+numpy
+pydantic
+pydantic-settings
+
+# Database and Caching
+redis
+chromadb
+
+# Monitoring and Logging
+loguru
+python-dotenv
+tenacity
+
+# Testing
+pytest
+pytest-asyncio
+pytest-mock
+
+# Code Quality
+black
+flake8
+mypy
+
+# Web Framework
+flask
+flask-cors
+
+# Utilities
+python-dateutil
+tqdm
+jinja2

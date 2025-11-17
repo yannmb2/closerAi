@@ -36,6 +36,7 @@ class AnalysisAgent(BaseAgent):
             website_content = state.get("website_content", "")
             recent_activities = state.get("recent_activities", [])
             blog_posts = state.get("blog_posts", [])
+            proposal_content = state.get("proposal_content")  # NEW: User's proposal
             
             # Create comprehensive context
             context = self._build_context(
@@ -52,18 +53,30 @@ class AnalysisAgent(BaseAgent):
             pain_points = await self._extract_pain_points(context)
             interests = await self._extract_interests(context)
             
-            # Find matching product features
+            # NEW: Find matching points between proposal and target profile
+            proposal_matches = []
+            if proposal_content:
+                proposal_matches = await self._match_proposal_to_target(
+                    proposal_content,
+                    context,
+                    pain_points,
+                    interests
+                )
+            
+            # Find matching product features (legacy - keep for compatibility)
             product_matches = await self._match_product_features(
                 pain_points,
                 interests
             )
             
             updates = {
-                "talking_points": talking_points,
+                "talking_points": talking_points + proposal_matches,  # Merge proposal matches
                 "pain_points": pain_points,
                 "interests": interests,
                 "product_matches": product_matches,
-                "messages": state.get("messages", []) + ["Analysis Agent: Completed analysis phase"],
+                "messages": state.get("messages", []) + [
+                    f"Analysis Agent: Completed analysis phase. Found {len(proposal_matches)} proposal matches."
+                ],
                 "current_step": "analysis"
             }
             
@@ -206,3 +219,87 @@ class AnalysisAgent(BaseAgent):
                 })
         
         return matches[:5]  # Return top 5 matches
+
+    async def _match_proposal_to_target(
+        self,
+        proposal_content: str,
+        target_context: str,
+        pain_points: List[str],
+        interests: List[str]
+    ) -> List[str]:
+        """
+        Find matching points between user's proposal and target's profile.
+        This is the key differentiation - hyper-personalized matching.
+        """
+        self.log_step("Finding proposal-to-target matching points")
+        
+        prompt = ChatPromptTemplate.from_messages([
+            ("system", """You are an expert at identifying connections between a business proposal 
+            and a target person's professional profile.
+            
+            Your task:
+            1. Analyze the proposal to understand what's being offered (job, product, service, opportunity)
+            2. Analyze the target's profile (LinkedIn, website, activities)
+            3. Find SPECIFIC matching points where the proposal aligns with the target's:
+               - Pain points or challenges they face
+               - Professional interests and goals
+               - Recent activities or projects
+               - Industry focus or expertise
+               - Career trajectory or aspirations
+            
+            Return 3-5 HIGHLY SPECIFIC matching points as a JSON array of strings.
+            Each point should be actionable for email personalization.
+            
+            Example format:
+            [
+                "Target recently posted about scaling challenges - our AI automation directly addresses this",
+                "Their background in fintech aligns with our payment solution expertise",
+                "They mentioned interest in machine learning - our platform uses ML for predictions"
+            ]
+            
+            Be SPECIFIC and CONCRETE. Avoid generic matches."""),
+            ("user", """PROPOSAL:
+{proposal}
+
+TARGET PROFILE:
+{target_context}
+
+TARGET PAIN POINTS:
+{pain_points}
+
+TARGET INTERESTS:
+{interests}
+
+Find the specific matching points:""")
+        ])
+        
+        chain = prompt | self.llm
+        response = await chain.ainvoke({
+            "proposal": proposal_content[:2000],  # Limit context
+            "target_context": target_context[:1500],
+            "pain_points": ", ".join(pain_points),
+            "interests": ", ".join(interests)
+        })
+        
+        try:
+            # Parse JSON response
+            content = response.content
+            if isinstance(content, str):
+                import json
+                # Try to extract JSON array from response
+                if "[" in content and "]" in content:
+                    start_idx = content.find("[")
+                    end_idx = content.rfind("]") + 1
+                    json_str = content[start_idx:end_idx]
+                    matches = json.loads(json_str)
+                    if isinstance(matches, list):
+                        self.log_step(f"Found {len(matches)} proposal matches")
+                        return matches[:5]  # Return top 5
+        except Exception as e:
+            self.log_step(f"Error parsing proposal matches: {str(e)}")
+        
+        # Fallback to simple analysis
+        return [
+            f"Proposal aligns with target's professional focus",
+            f"Opportunity matches target's interests in {interests[0] if interests else 'industry growth'}"
+        ]

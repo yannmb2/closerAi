@@ -236,6 +236,87 @@
         padding-top: 20px;
         border-top: 2px solid #e0e0e0;
       }
+
+      .feedback-section {
+        margin-top: 20px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border: 2px solid #667eea;
+      }
+
+      .feedback-section h3 {
+        margin-top: 0;
+        color: #667eea;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .iteration-badge {
+        display: inline-block;
+        background: #667eea;
+        color: white;
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 0.85em;
+        font-weight: 600;
+      }
+
+      .feedback-actions {
+        display: flex;
+        gap: 15px;
+        margin-top: 20px;
+      }
+
+      .feedback-actions button {
+        flex: 1;
+      }
+
+      .btn-warning {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+      }
+
+      .btn-warning:hover {
+        background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);
+        transform: translateY(-2px);
+      }
+
+      .btn-success {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+      }
+
+      .btn-success:hover {
+        background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+        transform: translateY(-2px);
+      }
+
+      .feedback-input-group {
+        margin-top: 15px;
+        display: none;
+      }
+
+      .feedback-input-group.active {
+        display: block;
+      }
+
+      .feedback-input-group textarea {
+        width: 100%;
+        min-height: 100px;
+        padding: 12px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 14px;
+        resize: vertical;
+      }
+
+      .feedback-input-group textarea:focus {
+        outline: none;
+        border-color: #667eea;
+      }
     </style>
   </head>
   <body>
@@ -291,6 +372,20 @@
             />
           </div>
 
+          <div class="form-group">
+            <label for="proposal_file">Your Proposal/Offer (PDF, DOCX, TXT) *</label>
+            <input
+              type="file"
+              id="proposal_file"
+              name="proposal_file"
+              accept=".pdf,.doc,.docx,.txt"
+              required
+            />
+            <small style="color: #666; display: block; margin-top: 5px;">
+              📄 Upload your job offer, product pitch, or proposal document
+            </small>
+          </div>
+
           <button type="submit" class="btn" id="generate-btn">
             Generate Personalized Email
           </button>
@@ -325,12 +420,35 @@
           </div>
 
           <div class="email-preview">
-            <h3>📧 Generated Email</h3>
+            <h3>📧 Generated Email <span class="iteration-badge" id="iteration-badge">Draft 1</span></h3>
             <div class="email-subject" id="email-subject"></div>
             <div class="email-body" id="email-body"></div>
           </div>
 
-          <div class="send-section">
+          <!-- Human-in-the-Loop Feedback Section -->
+          <div class="feedback-section" id="feedback-section" style="display: none;">
+            <h3>✍️ Review & Provide Feedback</h3>
+            <p>Review the generated email above. You can either approve it and send, or request changes.</p>
+            
+            <div class="feedback-input-group" id="feedback-input-group">
+              <label for="feedback-input"><strong>What would you like to change?</strong></label>
+              <textarea 
+                id="feedback-input" 
+                placeholder="Example: Make it more casual, add a specific reference to their recent project, shorten the introduction, etc."
+              ></textarea>
+            </div>
+
+            <div class="feedback-actions">
+              <button type="button" class="btn btn-warning" id="request-change-btn">
+                ✏️ Request Changes
+              </button>
+              <button type="button" class="btn btn-success" id="approve-btn">
+                ✅ Approve & Continue
+              </button>
+            </div>
+          </div>
+
+          <div class="send-section" id="send-section" style="display: none;">
             <h3>Send Email</h3>
             <div class="form-group">
               <label for="recipient_email">Recipient Email</label>
@@ -357,9 +475,18 @@
       const result = document.getElementById("result");
       const generateBtn = document.getElementById("generate-btn");
       const sendBtn = document.getElementById("send-btn");
+      const approveBtn = document.getElementById("approve-btn");
+      const requestChangeBtn = document.getElementById("request-change-btn");
+      const feedbackSection = document.getElementById("feedback-section");
+      const sendSection = document.getElementById("send-section");
+      const feedbackInput = document.getElementById("feedback-input");
+      const feedbackInputGroup = document.getElementById("feedback-input-group");
+      const iterationBadge = document.getElementById("iteration-badge");
       const alerts = document.getElementById("alerts");
 
       let currentEmail = null;
+      let currentThreadId = null;
+      let awaitingReview = false;
 
       function showAlert(message, type = "error") {
         const alert = document.createElement("div");
@@ -383,21 +510,23 @@
         loading.style.display = "block";
         generateBtn.disabled = true;
 
-        // Collect form data
-        const formData = {
-          target_name: document.getElementById("target_name").value,
-          target_company: document.getElementById("target_company").value,
-          linkedin_url: document.getElementById("linkedin_url").value || null,
-          website_url: document.getElementById("website_url").value || null,
-        };
+        // Create FormData to handle file upload
+        const formData = new FormData();
+        formData.append("target_name", document.getElementById("target_name").value);
+        formData.append("target_company", document.getElementById("target_company").value);
+        formData.append("linkedin_url", document.getElementById("linkedin_url").value || "");
+        formData.append("website_url", document.getElementById("website_url").value || "");
+        
+        // Add the proposal file
+        const proposalFile = document.getElementById("proposal_file").files[0];
+        if (proposalFile) {
+          formData.append("proposal_file", proposalFile);
+        }
 
         try {
           const response = await fetch("/api/generate", {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify(formData),
+            body: formData, // Don't set Content-Type header - browser will set it with boundary
           });
 
           const data = await response.json();
@@ -406,8 +535,10 @@
             throw new Error(data.error || "Failed to generate email");
           }
 
-          // Store current email
+          // Store current email and thread info
           currentEmail = data.email;
+          currentThreadId = data.thread_id;
+          awaitingReview = data.awaiting_review;
 
           // Display results
           displayResults(data);
@@ -473,10 +604,127 @@
           "Subject: " + data.email.subject;
         document.getElementById("email-body").textContent = data.email.body;
 
+        // Update iteration badge
+        const iteration = data.feedback_iteration || 0;
+        iterationBadge.textContent = `Draft ${iteration + 1}`;
+
+        // Show appropriate section based on approval status
+        if (data.awaiting_review) {
+          feedbackSection.style.display = "block";
+          sendSection.style.display = "none";
+          feedbackInputGroup.classList.remove("active");
+          feedbackInput.value = "";
+        } else {
+          feedbackSection.style.display = "none";
+          sendSection.style.display = "block";
+        }
+
         // Show results
         result.style.display = "block";
         result.scrollIntoView({ behavior: "smooth" });
       }
+
+      // Handle "Request Changes" button click
+      requestChangeBtn.addEventListener("click", async () => {
+        // Toggle feedback input visibility
+        if (!feedbackInputGroup.classList.contains("active")) {
+          feedbackInputGroup.classList.add("active");
+          feedbackInput.focus();
+          requestChangeBtn.textContent = "📤 Submit Feedback";
+          return;
+        }
+
+        // Submit feedback
+        const feedback = feedbackInput.value.trim();
+        if (!feedback) {
+          showAlert("Please provide feedback on what you'd like to change", "error");
+          return;
+        }
+
+        if (!currentThreadId) {
+          showAlert("No active session. Please generate email first.", "error");
+          return;
+        }
+
+        requestChangeBtn.disabled = true;
+        requestChangeBtn.textContent = "Processing...";
+        loading.style.display = "block";
+
+        try {
+          const response = await fetch("/api/feedback", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              thread_id: currentThreadId,
+              feedback: feedback,
+              approved: false,
+            }),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || "Failed to process feedback");
+          }
+
+          // Update with new email
+          currentEmail = data.email;
+          showAlert("✅ Email regenerated based on your feedback!", "success");
+          
+          // Update display
+          displayResults(data);
+        } catch (error) {
+          showAlert(error.message, "error");
+        } finally {
+          loading.style.display = "none";
+          requestChangeBtn.disabled = false;
+          requestChangeBtn.textContent = "✏️ Request Changes";
+        }
+      });
+
+      // Handle "Approve & Continue" button click
+      approveBtn.addEventListener("click", async () => {
+        if (!currentThreadId) {
+          showAlert("No active session. Please generate email first.", "error");
+          return;
+        }
+
+        approveBtn.disabled = true;
+        approveBtn.textContent = "Approving...";
+
+        try {
+          const response = await fetch("/api/feedback", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              thread_id: currentThreadId,
+              feedback: null,
+              approved: true,
+            }),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || "Failed to approve email");
+          }
+
+          showAlert("✅ Email approved! You can now send it.", "success");
+          
+          // Show send section
+          feedbackSection.style.display = "none";
+          sendSection.style.display = "block";
+        } catch (error) {
+          showAlert(error.message, "error");
+        } finally {
+          approveBtn.disabled = false;
+          approveBtn.textContent = "✅ Approve & Continue";
+        }
+      });
 
       sendBtn.addEventListener("click", async () => {
         const recipientEmail = document.getElementById("recipient_email").value;
