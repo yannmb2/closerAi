@@ -1,6 +1,10 @@
 # Environment variables
 .env
 
+# Documentation (exclude all .md except README.md)
+*.md
+!README.md
+
 # Python cache
 __pycache__/
 *.pyc
