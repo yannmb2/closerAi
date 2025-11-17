@@ -188,6 +188,11 @@ class OutreachWorkflow:
         Returns:
             Final state with generated email
         """
+        logger.info(f"Starting workflow for {input_data['target_name']}")
+        
+        # Generate unique thread ID for this workflow run
+        thread_id = f"thread_{input_data['target_name'].replace(' ', '_')}_{id(input_data)}"
+        
         # Initialize state
         initial_state: AgentState = {
             "target_name": input_data["target_name"],
@@ -196,6 +201,8 @@ class OutreachWorkflow:
             "target_website": input_data.get("target_website") or input_data.get("website_url"),
             "product_docs_query": input_data.get("product_docs_query"),
             "proposal_content": input_data.get("proposal_content"),  # NEW: User's proposal/offer
+            "thread_id": thread_id,  # NEW: Store thread ID for Pinecone cleanup
+            "connection_context": input_data.get("connection_context"),  # NEW: How user knows the target
             "target_profile": None,
             "linkedin_data": None,
             "website_content": None,
@@ -221,10 +228,15 @@ class OutreachWorkflow:
             "retry_count": 0
         }
         
-        logger.info(f"Starting workflow for {input_data['target_name']}")
-        
-        # Generate unique thread ID for this workflow run
-        thread_id = f"thread_{input_data['target_name'].replace(' ', '_')}_{id(input_data)}"
+        # Store proposal in Pinecone if provided (session-scoped)
+        if input_data.get("proposal_content"):
+            logger.info(f"Uploading proposal to Pinecone for session: {thread_id}")
+            from src.tools import VectorStoreTool
+            vector_store = VectorStoreTool()
+            await vector_store.store_proposal_for_session(
+                proposal_text=input_data["proposal_content"],
+                session_id=thread_id
+            )
         
         try:
             # Run the graph with checkpointing

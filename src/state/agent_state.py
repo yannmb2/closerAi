@@ -15,6 +15,8 @@ class AgentState(TypedDict):
     target_website: Optional[str]
     product_docs_query: Optional[str]
     proposal_content: Optional[str]  # NEW: User's proposal/offer content
+    thread_id: Optional[str]  # NEW: Session ID for Pinecone namespace
+    connection_context: Optional[str]  # NEW: How user knows the target person
     
     # Research phase outputs
     target_profile: Optional[Dict]

@@ -303,3 +303,40 @@ Find the specific matching points:""")
             f"Proposal aligns with target's professional focus",
             f"Opportunity matches target's interests in {interests[0] if interests else 'industry growth'}"
         ]
+    
+    async def query_proposal_from_pinecone(
+        self,
+        thread_id: str,
+        query: str = "main value proposition and key benefits"
+    ) -> str:
+        """
+        Query stored proposal from Pinecone during feedback iterations.
+        This allows the AI to reference the proposal even after initial processing.
+        
+        Args:
+            thread_id: Session ID for namespace lookup
+            query: What aspect of the proposal to retrieve
+            
+        Returns:
+            Relevant proposal content from Pinecone
+        """
+        self.log_step(f"Querying proposal from Pinecone for session: {thread_id}")
+        
+        try:
+            chunks = await self.vector_store.query_proposal_for_session(
+                query=query,
+                session_id=thread_id,
+                k=3  # Get top 3 relevant chunks
+            )
+            
+            if chunks:
+                proposal_context = "\n\n".join(chunks)
+                self.log_step(f"Retrieved {len(chunks)} proposal chunks from Pinecone")
+                return proposal_context
+            else:
+                self.log_step("No proposal found in Pinecone for this session")
+                return ""
+                
+        except Exception as e:
+            self.log_step(f"Error querying Pinecone: {str(e)}")
+            return ""

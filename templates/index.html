@@ -373,6 +373,20 @@
           </div>
 
           <div class="form-group">
+            <label for="connection_context">How You Know Them *</label>
+            <input
+              type="text"
+              id="connection_context"
+              name="connection_context"
+              required
+              placeholder="e.g., We met at TechCrunch 2024 / Mutual friend John / Same university alumni"
+            />
+            <small style="color: #666; display: block; margin-top: 5px;">
+              🤝 Add context about your connection to personalize the email
+            </small>
+          </div>
+
+          <div class="form-group">
             <label for="proposal_file">Your Proposal/Offer (PDF, DOCX, TXT) *</label>
             <input
               type="file"
@@ -516,6 +530,7 @@
         formData.append("target_company", document.getElementById("target_company").value);
         formData.append("linkedin_url", document.getElementById("linkedin_url").value || "");
         formData.append("website_url", document.getElementById("website_url").value || "");
+        formData.append("connection_context", document.getElementById("connection_context").value);
         
         // Add the proposal file
         const proposalFile = document.getElementById("proposal_file").files[0];
@@ -752,6 +767,7 @@
               recipient_email: recipientEmail,
               subject: currentEmail.subject,
               body: currentEmail.body,
+              thread_id: currentThreadId,  // Include thread_id for Pinecone cleanup
             }),
           });
 
@@ -762,6 +778,13 @@
           }
 
           showAlert("✅ Email sent successfully!", "success");
+          
+          // Log cleanup status if available
+          if (data.cleanup_status === 'success') {
+            console.log("✓ Proposal data cleaned up from Pinecone");
+          } else if (data.cleanup_status === 'failed') {
+            console.warn("⚠ Pinecone cleanup failed:", data.cleanup_error);
+          }
         } catch (error) {
           showAlert(error.message, "error");
         } finally {

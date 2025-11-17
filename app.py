@@ -43,6 +43,7 @@ def generate_email():
             target_company = request.form.get('target_company')
             linkedin_url = request.form.get('linkedin_url') or None
             website_url = request.form.get('website_url') or None
+            connection_context = request.form.get('connection_context') or None
             proposal_file = request.files.get('proposal_file')
             
             # Validate required fields
@@ -50,6 +51,8 @@ def generate_email():
                 return jsonify({'error': 'Target name is required'}), 400
             if not target_company:
                 return jsonify({'error': 'Target company is required'}), 400
+            if not connection_context:
+                return jsonify({'error': 'Connection context is required (how you know them)'}), 400
             if not proposal_file:
                 return jsonify({'error': 'Proposal file is required'}), 400
             
@@ -68,6 +71,7 @@ def generate_email():
             target_company = data.get('target_company')
             linkedin_url = data.get('linkedin_url')
             website_url = data.get('website_url')
+            connection_context = data.get('connection_context')
             proposal_content = None
             
             if not target_name:
@@ -81,6 +85,7 @@ def generate_email():
             'target_company': target_company,
             'linkedin_url': linkedin_url,
             'website_url': website_url,
+            'connection_context': connection_context,
             'proposal_content': proposal_content,
         }
         
@@ -211,7 +216,7 @@ def submit_feedback():
 
 @app.route('/api/send-email', methods=['POST'])
 def send_email():
-    """Send the generated email."""
+    """Send the generated email and cleanup Pinecone proposal data."""
     try:
         data = request.json
         
@@ -234,6 +239,29 @@ def send_email():
             subject=data['subject'],
             body=data['body']
         )
+        
+        # If email sent successfully, cleanup Pinecone proposal data
+        if result.get('success') and data.get('thread_id'):
+            try:
+                logger.info(f"Email sent successfully. Cleaning up Pinecone for thread: {data['thread_id']}")
+                from src.tools import VectorStoreTool
+                import asyncio
+                
+                vector_store = VectorStoreTool()
+                # Run async cleanup in sync context
+                loop = asyncio.new_event_loop()
+                asyncio.set_event_loop(loop)
+                loop.run_until_complete(
+                    vector_store.delete_proposal_for_session(data['thread_id'])
+                )
+                loop.close()
+                
+                logger.success(f"Proposal cleaned up from Pinecone for session: {data['thread_id']}")
+                result['cleanup_status'] = 'success'
+            except Exception as cleanup_error:
+                logger.warning(f"Error cleaning up Pinecone: {cleanup_error}")
+                result['cleanup_status'] = 'failed'
+                result['cleanup_error'] = str(cleanup_error)
         
         return jsonify(result)
         

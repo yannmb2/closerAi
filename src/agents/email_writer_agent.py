@@ -70,6 +70,7 @@ Best regards,
             # Gather all context with safe defaults
             target_name = state.get("target_name", "Unknown")
             target_company = state.get("target_company", "Unknown Company")
+            connection_context = state.get("connection_context")  # NEW: How user knows target
             talking_points = state.get("talking_points", [])
             pain_points = state.get("pain_points", [])
             product_matches = state.get("product_matches", [])
@@ -79,6 +80,7 @@ Best regards,
             context = self._build_email_context(
                 target_name,
                 target_company,
+                connection_context,
                 talking_points,
                 pain_points,
                 product_matches,
@@ -88,16 +90,20 @@ Best regards,
             # Generate email (with feedback if available)
             if human_feedback and feedback_iteration > 0:
                 self.log_step(f"Regenerating email with human feedback (iteration {feedback_iteration})")
+                # Remove signature from previous email before passing to LLM
+                previous_email = state.get("email_draft", "")
+                previous_email_clean = self._remove_signature(previous_email)
+                
                 email_content = await self._generate_email_with_feedback(
                     context, 
                     target_name, 
-                    state.get("email_draft", ""),
+                    previous_email_clean,  # Pass clean email without signature
                     human_feedback
                 )
             else:
                 email_content = await self._generate_email(context, target_name)
             
-            # Add custom signature to the email
+            # Always add custom signature to the email (whether new or regenerated)
             email_content = self._add_signature(email_content)
             
             subject_line = await self._generate_subject(context, target_name)
@@ -145,6 +151,7 @@ Best regards,
         self,
         target_name: str,
         target_company: str,
+        connection_context: str,
         talking_points: list,
         pain_points: list,
         product_matches: list,
@@ -157,6 +164,7 @@ Best regards,
         return {
             "target_name": target_name,
             "target_company": target_company,
+            "connection_context": connection_context,
             "headline": linkedin_data.get("headline", ""),
             "talking_points": talking_points[:5] if talking_points else [],
             "pain_points": pain_points[:3] if pain_points else [],
@@ -214,6 +222,9 @@ Best regards,
             Target: {target_name} at {target_company}
             Their role: {headline}
             
+            🤝 CONNECTION CONTEXT (use this prominently in your opening!):
+            {connection_context}
+            
             What stood out about them:
             {talking_points}
             
@@ -227,8 +238,8 @@ Best regards,
             {proposal_matches}
             
             Write a genuine, human email that feels personal and conversational.
-            Start with "Hi {target_name}," and keep it under 150 words.
-            If proposal matches are provided, weave them naturally into the email.
+            Start with "Hi {target_name}," and IMMEDIATELY reference how you know them.
+            Keep it under 150 words. If proposal matches are provided, weave them naturally.
             NO signature or formal closing - just end with a friendly invitation to connect:""")
         ])
         
@@ -245,6 +256,7 @@ Best regards,
             "target_name": target_name,
             "target_company": context["target_company"],
             "headline": context["headline"],
+            "connection_context": context.get("connection_context") or "We're both in the same industry",
             "talking_points": "\n".join(f"- {tp}" for tp in regular_talking_points) if regular_talking_points else "- Professional achievements",
             "pain_points": "\n".join(f"- {pp}" for pp in context["pain_points"]) if context.get("pain_points") else "- Industry challenges",
             "product_matches": "\n".join(
@@ -302,6 +314,9 @@ Best regards,
             Target: {target_name} at {target_company}
             Role: {headline}
             
+            🤝 CONNECTION CONTEXT (reference this in your opening):
+            {connection_context}
+            
             Talking Points:
             {talking_points}
             
@@ -314,7 +329,7 @@ Best regards,
             🎯 PROPOSAL MATCHING POINTS (use these prominently!):
             {proposal_matches}
             
-            Rewrite the email applying the feedback. Keep it warm, conversational, 
+            Rewrite the email applying the feedback. Keep it warm, conversational,
             and under 150 words. Start with "Hi {target_name}," and NO signature:""")
         ])
         
@@ -333,6 +348,7 @@ Best regards,
             "target_name": target_name,
             "target_company": context["target_company"],
             "headline": context["headline"],
+            "connection_context": context.get("connection_context") or "We're both in the same industry",
             "talking_points": "\n".join(f"- {tp}" for tp in regular_talking_points) if regular_talking_points else "- Professional achievements",
             "pain_points": "\n".join(f"- {pp}" for pp in context["pain_points"]) if context.get("pain_points") else "- Industry challenges",
             "product_matches": "\n".join(
@@ -340,7 +356,6 @@ Best regards,
             ) if context.get("product_matches") else "- N/A",
             "proposal_matches": "\n".join(f"🎯 {pm}" for pm in proposal_matches) if proposal_matches else "None - use general approach"
         })
-        
         return response.content.strip()
     
     async def _generate_subject(self, context: Dict, target_name: str) -> str:
@@ -432,4 +447,36 @@ Best regards,
         Returns:
             Email body with signature appended
         """
+        # Remove any existing signature first to avoid duplicates
+        email_body = self._remove_signature(email_body)
         return email_body + self.signature
+    
+    def _remove_signature(self, email_body: str) -> str:
+        """
+        Remove signature from email body if present.
+        
+        Args:
+            email_body: Email body that might contain a signature
+            
+        Returns:
+            Email body without signature
+        """
+        # Check if our custom signature is already in the email
+        if self.signature and self.signature.strip() in email_body:
+            # Remove it
+            email_body = email_body.replace(self.signature, "")
+        
+        # Also remove common signature markers that LLM might add
+        common_markers = ["Best regards", "Sincerely", "Regards", "Thanks", "Cheers", "Best,"]
+        lines = email_body.split("\n")
+        
+        # Find where signature might start
+        for i, line in enumerate(lines):
+            stripped_line = line.strip()
+            if any(stripped_line.startswith(marker) for marker in common_markers):
+                # Check if this looks like a signature (near the end)
+                if i >= len(lines) - 8:  # Within last 8 lines
+                    email_body = "\n".join(lines[:i])
+                    break
+        
+        return email_body.strip()
