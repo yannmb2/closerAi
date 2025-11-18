@@ -244,14 +244,19 @@ Best regards,
         ])
         
         chain = prompt | self.llm
-        
+
         # Separate proposal matches from regular talking points
         all_talking_points = context.get("talking_points", [])
-        proposal_matches = [tp for tp in all_talking_points if isinstance(tp, str) and 
-                           ("proposal" in tp.lower() or "opportunity" in tp.lower() or 
-                            "offer" in tp.lower() or "position" in tp.lower())]
-        regular_talking_points = [tp for tp in all_talking_points if tp not in proposal_matches]
-        
+        # Filter by the explicit "PROPOSAL MATCH:" prefix added by analysis agent
+        proposal_matches = [
+            tp.replace("PROPOSAL MATCH: ", "") for tp in all_talking_points
+            if isinstance(tp, str) and tp.startswith("PROPOSAL MATCH:")
+        ]
+        regular_talking_points = [
+            tp for tp in all_talking_points
+            if not (isinstance(tp, str) and tp.startswith("PROPOSAL MATCH:"))
+        ]
+
         response = await chain.ainvoke({
             "target_name": target_name,
             "target_company": context["target_company"],
@@ -264,9 +269,9 @@ Best regards,
             ) if context.get("product_matches") else "- N/A",
             "proposal_matches": "\n".join(f"🎯 {pm}" for pm in proposal_matches) if proposal_matches else "None - use general approach"
         })
-        
+
         return response.content.strip()
-    
+
     async def _generate_email_with_feedback(
         self,
         context: Dict,
@@ -278,70 +283,75 @@ Best regards,
         prompt = ChatPromptTemplate.from_messages([
             ("system", """You are a master at writing warm, human, conversational emails
             that sound like they're from a real person, not a robot or salesperson.
-            
+
             You're EXCELLENT at taking feedback and improving emails while keeping them:
             - Warm and genuine
             - Conversational (like talking to a colleague)
             - Brief and respectful of time (120-150 words)
             - Personal and specific to the recipient
-            
+
             PERSONALIZATION WITH PROPOSAL MATCHING:
             - If "PROPOSAL MATCH:" points are provided, these are GOLD - use them prominently!
             - These show specific connections between what you offer and their needs
             - Weave them naturally into the conversation
-            
+
             CRITICAL RULES:
             ✅ Start with "Hi [Name],"
             ✅ Use natural, conversational language with contractions
             ✅ Keep paragraphs short (2-3 sentences)
             ✅ Sound curious and helpful, not salesy
             ✅ Apply the feedback thoughtfully
-            
+
             ❌ NEVER use:
             - Corporate jargon ("leverage", "solutions", "synergy")
             - Robotic phrases ("I hope this finds you well", "I wanted to reach out")
             - Formal closings (signature added separately)
             - Generic compliments
-            
+
             Focus on being genuinely helpful and human."""),
             ("user", """Previous email:
             {previous_email}
-            
+
             What needs improvement:
             {human_feedback}
-            
+
             Context:
             Target: {target_name} at {target_company}
             Role: {headline}
-            
+
             🤝 CONNECTION CONTEXT (reference this in your opening):
             {connection_context}
-            
+
             Talking Points:
             {talking_points}
-            
+
             Pain Points:
             {pain_points}
-            
+
             How we help:
             {product_matches}
-            
+
             🎯 PROPOSAL MATCHING POINTS (use these prominently!):
             {proposal_matches}
-            
+
             Rewrite the email applying the feedback. Keep it warm, conversational,
             and under 150 words. Start with "Hi {target_name}," and NO signature:""")
         ])
-        
+
         chain = prompt | self.llm
-        
+
         # Separate proposal matches from regular talking points
         all_talking_points = context.get("talking_points", [])
-        proposal_matches = [tp for tp in all_talking_points if isinstance(tp, str) and
-                           ("proposal" in tp.lower() or "opportunity" in tp.lower() or
-                            "offer" in tp.lower() or "position" in tp.lower())]
-        regular_talking_points = [tp for tp in all_talking_points if tp not in proposal_matches]
-        
+        # Filter by the explicit "PROPOSAL MATCH:" prefix added by analysis agent
+        proposal_matches = [
+            tp.replace("PROPOSAL MATCH: ", "") for tp in all_talking_points
+            if isinstance(tp, str) and tp.startswith("PROPOSAL MATCH:")
+        ]
+        regular_talking_points = [
+            tp for tp in all_talking_points
+            if not (isinstance(tp, str) and tp.startswith("PROPOSAL MATCH:"))
+        ]
+
         response = await chain.ainvoke({
             "previous_email": previous_email,
             "human_feedback": human_feedback,
@@ -417,14 +427,14 @@ Best regards,
         word_count = len(email.split())
         if 150 <= word_count <= 250:
             score += 0.2
-        
+
         # Check for talking point references
         tp_mentions = sum(
-            1 for tp in talking_points 
+            1 for tp in talking_points
             if any(word.lower() in email.lower() for word in tp.split()[:3])
         )
         score += min(tp_mentions * 0.1, 0.3)
-        
+
         # Penalize generic phrases
         generic_phrases = [
             "i came across",

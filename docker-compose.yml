@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  closer-ai:
+    build: .
+    container_name: closer-ai-app
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - PYTHONUNBUFFERED=1
+    volumes:
+      # Mount logs directory for persistence
+      - ./logs:/app/logs
+      # Mount uploaded files directory if needed
+      - ./uploads:/app/uploads
+    restart: unless-stopped
+    networks:
+      - closer-ai-network
+
+  # Redis for caching (optional but recommended for production)
+  redis:
+    image: redis:7-alpine
+    container_name: closer-ai-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    networks:
+      - closer-ai-network
+
+networks:
+  closer-ai-network:
+    driver: bridge
+
+volumes:
+  redis_data:

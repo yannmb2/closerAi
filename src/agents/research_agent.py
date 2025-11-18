@@ -30,6 +30,20 @@ class ResearchAgent(BaseAgent):
         """
         self.log_step("Starting research phase")
         
+        # Safety check for feedback scenarios where state might be incomplete
+        if not state.get("target_name"):
+            self.log_step("Research agent called without target_name - likely a feedback continuation issue")
+            # Return empty research data - this shouldn't happen in normal flow
+            return {
+                "messages": ["Research Agent: Skipped research (feedback continuation)"],
+                "current_step": "research",
+                "target_profile": {"name": "Unknown", "company": "Unknown"},
+                "linkedin_data": None,
+                "website_content": None,
+                "blog_posts": [],
+                "recent_activities": []
+            }
+        
         target_name = state["target_name"]
         target_company = state["target_company"]
         linkedin_url = state.get("target_linkedin_url")

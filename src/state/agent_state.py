@@ -30,6 +30,7 @@ class AgentState(TypedDict):
     pain_points: List[str]
     interests: List[str]
     product_matches: List[Dict]
+    proposal_matches: Optional[List[str]]  # NEW: Matches between proposal and target profile
     
     # Generation phase outputs
     email_draft: Optional[str]

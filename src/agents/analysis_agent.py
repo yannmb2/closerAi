@@ -53,14 +53,64 @@ class AnalysisAgent(BaseAgent):
             pain_points = await self._extract_pain_points(context)
             interests = await self._extract_interests(context)
             
-            # NEW: Find matching points between proposal and target profile
+            # NEW: Query Pinecone for relevant proposal chunks based on target's interests
             proposal_matches = []
-            if proposal_content:
+            thread_id = state.get("thread_id")
+            
+            # DEBUG: Log what we have
+            self.log_step(f"🔍 DEBUG - thread_id: {thread_id}")
+            self.log_step(f"🔍 DEBUG - proposal_content exists: {bool(proposal_content)}")
+            self.log_step(f"🔍 DEBUG - proposal_content length: {len(proposal_content) if proposal_content else 0}")
+            
+            if thread_id and proposal_content:
+                self.log_step(f"Querying Pinecone for proposal matches (thread: {thread_id})")
+                
+                # Build search query from target's interests and pain points
+                search_query = " ".join(interests[:3] + pain_points[:2])
+                if not search_query.strip():
+                    search_query = f"{state.get('target_company')} professional interests"
+                
+                self.log_step(f"🔍 Search query: '{search_query}'")
+                
+                # Query Pinecone for relevant proposal chunks
+                proposal_chunks = await self.vector_store.query_proposal_for_session(
+                    query=search_query,
+                    session_id=thread_id,
+                    k=5  # Get top 5 relevant chunks
+                )
+                
+                if proposal_chunks:
+                    self.log_step(f"✅ Found {len(proposal_chunks)} relevant proposal chunks from Pinecone")
+                    
+                    # Combine chunks into proposal context
+                    proposal_context = "\n\n".join(proposal_chunks)
+                    
+                    # Match proposal to target profile
+                    proposal_matches = await self._match_proposal_to_target(
+                        proposal_context,  # Use Pinecone chunks, not raw text
+                        context,
+                        pain_points,
+                        interests,
+                        state.get("target_company", "their company")
+                    )
+                else:
+                    self.log_step("⚠️ No proposal chunks found in Pinecone - using direct matching")
+                    # Fallback to direct matching with truncated proposal
+                    proposal_matches = await self._match_proposal_to_target(
+                        proposal_content[:2000],
+                        context,
+                        pain_points,
+                        interests,
+                        state.get("target_company", "their company")
+                    )
+            elif proposal_content and not thread_id:
+                self.log_step("⚠️ No thread_id - cannot query Pinecone, using direct matching")
                 proposal_matches = await self._match_proposal_to_target(
-                    proposal_content,
+                    proposal_content[:2000],
                     context,
                     pain_points,
-                    interests
+                    interests,
+                    state.get("target_company", "their company")
                 )
             
             # Find matching product features (legacy - keep for compatibility)
@@ -69,13 +119,23 @@ class AnalysisAgent(BaseAgent):
                 interests
             )
             
+            # Combine all talking points
+            all_talking_points = talking_points.copy()
+            if proposal_matches:
+                # Prefix proposal matches so email writer knows they're special
+                prefixed_matches = [f"PROPOSAL MATCH: {match}" for match in proposal_matches]
+                all_talking_points.extend(prefixed_matches)
+            
+            self.log_step(f"📊 Analysis complete: {len(talking_points)} talking points + {len(proposal_matches)} proposal matches")
+            
             updates = {
-                "talking_points": talking_points + proposal_matches,  # Merge proposal matches
+                "talking_points": all_talking_points,
                 "pain_points": pain_points,
                 "interests": interests,
                 "product_matches": product_matches,
+                "proposal_matches": proposal_matches,  # Store separately for tracking
                 "messages": state.get("messages", []) + [
-                    f"Analysis Agent: Completed analysis phase. Found {len(proposal_matches)} proposal matches."
+                    f"Analysis Agent: Found {len(talking_points)} talking points, {len(proposal_matches)} proposal matches, {len(product_matches)} product features"
                 ],
                 "current_step": "analysis"
             }
@@ -131,17 +191,27 @@ class AnalysisAgent(BaseAgent):
         """Extract key talking points from context."""
         prompt = ChatPromptTemplate.from_messages([
             ("system", """You are an expert at analyzing professional information 
-            and extracting relevant talking points for personalized outreach.
+            and extracting SPECIFIC, EVIDENCE-BASED talking points for personalized outreach.
             
             Extract 5-7 specific, actionable talking points that could be used
             in a personalized email. Focus on:
-            - Recent achievements or activities
-            - Professional interests and goals
-            - Pain points or challenges mentioned
+            - Recent achievements or activities (with dates if available)
+            - Professional interests and goals (based on posts, articles, projects)
+            - Challenges or problems mentioned explicitly
             - Common ground or connection opportunities
             
-            Return as a JSON array of strings."""),
-            ("user", "Context:\n{context}")
+            CRITICAL RULES:
+            - Every talking point must be SPECIFIC with evidence from context
+            - Include DATES or TIMEFRAMES when available ("Launched course in Nov 2024")
+            - Reference SPECIFIC projects, posts, or activities
+            - If context is insufficient, return fewer points (quality > quantity)
+            - NO generic statements without evidence
+            
+            Return ONLY a valid JSON array of strings. Example:
+            ["Launched new Transformers course on Nov 10, 2024", "Spoke at NeurIPS 2024 about AI safety", "Posted about scaling education challenges on LinkedIn"]
+            
+            If context is empty, return: []"""),
+            ("user", "Context:\n{context}\n\nExtract specific talking points as JSON array:")
         ])
         
         chain = prompt | self.llm
@@ -152,45 +222,103 @@ class AnalysisAgent(BaseAgent):
             content = response.content
             if isinstance(content, str):
                 import json
-                talking_points = json.loads(content)
-                if isinstance(talking_points, list):
-                    return talking_points
-        except:
-            pass
+                # Extract JSON array from response
+                if "[" in content and "]" in content:
+                    start_idx = content.find("[")
+                    end_idx = content.rfind("]") + 1
+                    json_str = content[start_idx:end_idx]
+                    talking_points = json.loads(json_str)
+                    if isinstance(talking_points, list) and len(talking_points) > 0:
+                        return talking_points[:7]  # Top 7
+        except Exception as e:
+            self.log_step(f"Error parsing talking points: {str(e)}")
         
-        # Fallback to simple extraction
-        return [
-            "Professional background and expertise",
-            "Recent activities and achievements",
-            "Industry trends and challenges"
-        ]
+        # Return empty if no valid talking points
+        return []
     
     async def _extract_pain_points(self, context: str) -> List[str]:
         """Extract potential pain points from context."""
         prompt = ChatPromptTemplate.from_messages([
-            ("system", """Analyze the context and identify potential pain points,
-            challenges, or problems the person might be facing. Return as JSON array."""),
-            ("user", "{context}")
+            ("system", """You are an expert at analyzing professional information to identify pain points.
+            
+            Analyze the provided context and identify 3-5 SPECIFIC pain points, challenges, or problems 
+            this person might actually be facing based on EVIDENCE in the context.
+            
+            CRITICAL RULES:
+            - Only mention pain points you can PROVE from the context
+            - Be SPECIFIC - "scaling AI education to millions" not "growth concerns"
+            - If no clear pain points exist, return an empty array []
+            - NO generic assumptions or fabrications
+            
+            Return ONLY a valid JSON array of strings. Example:
+            ["Scaling online courses to handle 10x growth", "Maintaining engagement in large cohorts"]
+            
+            If context is empty or contains no pain points, return: []"""),
+            ("user", "Context:\n{context}\n\nExtract specific pain points as JSON array:")
         ])
         
         chain = prompt | self.llm
         response = await chain.ainvoke({"context": context})
         
-        # Simple parsing (enhance as needed)
-        return ["Efficiency challenges", "Growth concerns", "Market competition"]
+        try:
+            content = response.content
+            if isinstance(content, str):
+                import json
+                # Extract JSON array from response
+                if "[" in content and "]" in content:
+                    start_idx = content.find("[")
+                    end_idx = content.rfind("]") + 1
+                    json_str = content[start_idx:end_idx]
+                    pain_points = json.loads(json_str)
+                    if isinstance(pain_points, list) and len(pain_points) > 0:
+                        return pain_points[:5]  # Top 5
+        except Exception as e:
+            self.log_step(f"Error parsing pain points: {str(e)}")
+        
+        # Return empty if no valid pain points found
+        return []
     
     async def _extract_interests(self, context: str) -> List[str]:
         """Extract interests and goals from context."""
         prompt = ChatPromptTemplate.from_messages([
-            ("system", """Identify the person's professional interests, goals,
-            and areas of focus. Return as JSON array."""),
-            ("user", "{context}")
+            ("system", """You are an expert at analyzing professional information to identify interests.
+            
+            Analyze the provided context and identify 3-5 SPECIFIC professional interests, goals,
+            or areas of focus based on EVIDENCE in the context.
+            
+            CRITICAL RULES:
+            - Only mention interests you can PROVE from the context (posts, articles, projects, statements)
+            - Be SPECIFIC - "AI safety and responsible ML development" not "Innovation"
+            - If no clear interests exist, return an empty array []
+            - NO generic assumptions or fabrications
+            
+            Return ONLY a valid JSON array of strings. Example:
+            ["Democratizing AI education", "Scaling online learning platforms", "Applied machine learning"]
+            
+            If context is empty or contains no interests, return: []"""),
+            ("user", "Context:\n{context}\n\nExtract specific interests as JSON array:")
         ])
         
         chain = prompt | self.llm
         response = await chain.ainvoke({"context": context})
         
-        return ["Professional development", "Innovation", "Industry trends"]
+        try:
+            content = response.content
+            if isinstance(content, str):
+                import json
+                # Extract JSON array from response
+                if "[" in content and "]" in content:
+                    start_idx = content.find("[")
+                    end_idx = content.rfind("]") + 1
+                    json_str = content[start_idx:end_idx]
+                    interests = json.loads(json_str)
+                    if isinstance(interests, list) and len(interests) > 0:
+                        return interests[:5]  # Top 5
+        except Exception as e:
+            self.log_step(f"Error parsing interests: {str(e)}")
+        
+        # Return empty if no valid interests found
+        return []
     
     async def _match_product_features(
         self,
@@ -225,7 +353,8 @@ class AnalysisAgent(BaseAgent):
         proposal_content: str,
         target_context: str,
         pain_points: List[str],
-        interests: List[str]
+        interests: List[str],
+        target_company: str = "their company"
     ) -> List[str]:
         """
         Find matching points between user's proposal and target's profile.
@@ -234,51 +363,52 @@ class AnalysisAgent(BaseAgent):
         self.log_step("Finding proposal-to-target matching points")
         
         prompt = ChatPromptTemplate.from_messages([
-            ("system", """You are an expert at identifying connections between a business proposal 
-            and a target person's professional profile.
+            ("system", """You are an expert at finding relevant connections between 
+            a business proposal and a target person's professional profile.
             
-            Your task:
-            1. Analyze the proposal to understand what's being offered (job, product, service, opportunity)
-            2. Analyze the target's profile (LinkedIn, website, activities)
-            3. Find SPECIFIC matching points where the proposal aligns with the target's:
-               - Pain points or challenges they face
-               - Professional interests and goals
-               - Recent activities or projects
-               - Industry focus or expertise
-               - Career trajectory or aspirations
+            TASK: Find 2-5 SPECIFIC ways the proposal could be relevant to this person.
             
-            Return 3-5 HIGHLY SPECIFIC matching points as a JSON array of strings.
-            Each point should be actionable for email personalization.
+            INSTRUCTIONS:
+            1. Look for DIRECT connections between what's offered and their role/industry
+            2. Consider how the proposal could solve problems they likely face in their position
+            3. Find overlaps between proposal benefits and their professional interests
+            4. Be specific but reasonable - don't require perfect evidence for every connection
             
-            Example format:
+            GOOD MATCHES examples:
             [
-                "Target recently posted about scaling challenges - our AI automation directly addresses this",
-                "Their background in fintech aligns with our payment solution expertise",
-                "They mentioned interest in machine learning - our platform uses ML for predictions"
+                "Your sales automation platform could help TamTam streamline their client outreach process",
+                "The contact generation features would be valuable for their business development efforts",
+                "Account research capabilities align with TamTam's need for better client intelligence"
             ]
             
-            Be SPECIFIC and CONCRETE. Avoid generic matches."""),
-            ("user", """PROPOSAL:
+            FORMATTING: Return a JSON array of 2-5 specific, actionable connection points.
+            Focus on VALUE and RELEVANCE, not just perfect evidence matching.
+            If you can't find ANY reasonable connections, return [].
+            """),
+            ("user", """PROPOSAL (what you're offering):
 {proposal}
 
 TARGET PROFILE:
-{target_context}
+Name: Working at {target_company}
+Role/Industry: {target_context}
 
-TARGET PAIN POINTS:
+KNOWN PAIN POINTS:
 {pain_points}
 
-TARGET INTERESTS:
+PROFESSIONAL INTERESTS:
 {interests}
 
-Find the specific matching points:""")
+Find 2-5 specific ways your proposal could be relevant to this person's work.
+Return as JSON array:""")
         ])
         
         chain = prompt | self.llm
         response = await chain.ainvoke({
             "proposal": proposal_content[:2000],  # Limit context
-            "target_context": target_context[:1500],
-            "pain_points": ", ".join(pain_points),
-            "interests": ", ".join(interests)
+            "target_company": target_company,
+            "target_context": target_context[:1000],
+            "pain_points": ", ".join(pain_points) if pain_points else "Business growth and efficiency challenges",
+            "interests": ", ".join(interests) if interests else "Professional development and business growth"
         })
         
         try:
@@ -298,11 +428,9 @@ Find the specific matching points:""")
         except Exception as e:
             self.log_step(f"Error parsing proposal matches: {str(e)}")
         
-        # Fallback to simple analysis
-        return [
-            f"Proposal aligns with target's professional focus",
-            f"Opportunity matches target's interests in {interests[0] if interests else 'industry growth'}"
-        ]
+        # If no valid matches found, return empty array (don't fabricate matches)
+        self.log_step("No strong proposal-to-target matches found - returning empty")
+        return []
     
     async def query_proposal_from_pinecone(
         self,

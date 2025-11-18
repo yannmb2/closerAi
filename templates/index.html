@@ -111,14 +111,95 @@
         display: none;
       }
 
-      .spinner {
-        border: 4px solid #f3f3f3;
-        border-top: 4px solid #667eea;
+      .progress-steps {
+        display: flex;
+        justify-content: space-around;
+        max-width: 800px;
+        margin: 0 auto 30px;
+        position: relative;
+      }
+
+      .progress-steps::before {
+        content: '';
+        position: absolute;
+        top: 40px;
+        left: 10%;
+        right: 10%;
+        height: 2px;
+        background: #e0e0e0;
+        z-index: -1;
+      }
+
+      .progress-step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        flex: 1;
+        position: relative;
+      }
+
+      .step-icon {
+        width: 80px;
+        height: 80px;
         border-radius: 50%;
-        width: 50px;
-        height: 50px;
+        background: white;
+        border: 3px solid #e0e0e0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        margin-bottom: 12px;
+        transition: all 0.3s ease;
+        position: relative;
+      }
+
+      .step-icon.active {
+        border-color: #667eea;
+        background: #f0f4ff;
+      }
+
+      .step-icon.completed {
+        border-color: #38ef7d;
+        background: #e8fef1;
+      }
+
+      .step-label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #666;
+        text-align: center;
+        margin-bottom: 8px;
+      }
+
+      .step-spinner {
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #667eea;
+        border-radius: 50%;
+        width: 24px;
+        height: 24px;
         animation: spin 1s linear infinite;
-        margin: 0 auto 20px;
+        position: absolute;
+        bottom: -12px;
+        display: none;
+      }
+
+      .step-icon.active .step-spinner {
+        display: block;
+      }
+
+      .step-checkmark {
+        display: none;
+        color: #38ef7d;
+        font-size: 36px;
+      }
+
+      .step-icon.completed .step-checkmark {
+        display: block;
+      }
+
+      .step-icon.completed .step-emoji,
+      .step-icon.active .step-emoji {
+        display: none;
       }
 
       @keyframes spin {
@@ -156,6 +237,23 @@
         white-space: pre-wrap;
         line-height: 1.6;
         color: #555;
+        min-height: 200px;
+        font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+      }
+
+      .email-body.streaming {
+        position: relative;
+      }
+
+      .typing-cursor {
+        animation: blink 1s infinite;
+        color: #667eea;
+        font-weight: bold;
+      }
+
+      @keyframes blink {
+        0%, 50% { opacity: 1; }
+        51%, 100% { opacity: 0; }
       }
 
       .metrics {
@@ -406,8 +504,45 @@
         </form>
 
         <div class="loading" id="loading">
-          <div class="spinner"></div>
-          <p>Analyzing target and generating personalized email...</p>
+          <div class="progress-steps">
+            <div class="progress-step" id="step-linkedin">
+              <div class="step-icon">
+                <span class="step-emoji">💼</span>
+                <span class="step-checkmark">✓</span>
+                <div class="step-spinner"></div>
+              </div>
+              <div class="step-label">LinkedIn Scraping</div>
+            </div>
+            
+            <div class="progress-step" id="step-website">
+              <div class="step-icon">
+                <span class="step-emoji">🌐</span>
+                <span class="step-checkmark">✓</span>
+                <div class="step-spinner"></div>
+              </div>
+              <div class="step-label">Website Analysis</div>
+            </div>
+            
+            <div class="progress-step" id="step-documents">
+              <div class="step-icon">
+                <span class="step-emoji">📄</span>
+                <span class="step-checkmark">✓</span>
+                <div class="step-spinner"></div>
+              </div>
+              <div class="step-label">Document Reading</div>
+            </div>
+            
+            <div class="progress-step" id="step-email">
+              <div class="step-icon">
+                <span class="step-emoji">✉️</span>
+                <span class="step-checkmark">✓</span>
+                <div class="step-spinner"></div>
+              </div>
+              <div class="step-label">Email Generation</div>
+            </div>
+          </div>
+          
+          <p id="loading-message" style="margin-top: 20px; font-weight: 600; color: #667eea;">Starting workflow...</p>
           <small>This may take 30-60 seconds</small>
         </div>
 
@@ -502,6 +637,68 @@
       let currentThreadId = null;
       let awaitingReview = false;
 
+      // Progress tracking functions
+      function resetProgress() {
+        const steps = ['linkedin', 'website', 'documents', 'email'];
+        steps.forEach(step => {
+          const stepEl = document.getElementById(`step-${step}`);
+          const iconEl = stepEl.querySelector('.step-icon');
+          iconEl.classList.remove('active', 'completed');
+        });
+        document.getElementById('loading-message').textContent = 'Starting workflow...';
+      }
+
+      function setStepActive(stepName) {
+        const stepEl = document.getElementById(`step-${stepName}`);
+        const iconEl = stepEl.querySelector('.step-icon');
+        iconEl.classList.add('active');
+        iconEl.classList.remove('completed');
+        
+        const messages = {
+          'linkedin': 'Scraping LinkedIn profile...',
+          'website': 'Analyzing website content...',
+          'documents': 'Reading and analyzing documents...',
+          'email': 'Generating personalized email...'
+        };
+        document.getElementById('loading-message').textContent = messages[stepName];
+      }
+
+      function setStepCompleted(stepName) {
+        const stepEl = document.getElementById(`step-${stepName}`);
+        const iconEl = stepEl.querySelector('.step-icon');
+        iconEl.classList.remove('active');
+        iconEl.classList.add('completed');
+      }
+
+      async function simulateProgress() {
+        resetProgress();
+        
+        // LinkedIn scraping
+        setStepActive('linkedin');
+        await new Promise(resolve => setTimeout(resolve, 7000));
+        setStepCompleted('linkedin');
+        
+        // Website analysis
+        setStepActive('website');
+        await new Promise(resolve => setTimeout(resolve, 7000));
+        setStepCompleted('website');
+        
+        // Document reading
+        setStepActive('documents');
+        await new Promise(resolve => setTimeout(resolve, 7000));
+        setStepCompleted('documents');
+        
+        // Email generation
+        setStepActive('email');
+        // This will complete when the actual API call finishes
+      }
+
+      function completeAllSteps() {
+        const steps = ['linkedin', 'website', 'documents', 'email'];
+        steps.forEach(step => setStepCompleted(step));
+        document.getElementById('loading-message').textContent = 'Complete!';
+      }
+
       function showAlert(message, type = "error") {
         const alert = document.createElement("div");
         alert.className = `alert alert-${type}`;
@@ -524,6 +721,9 @@
         loading.style.display = "block";
         generateBtn.disabled = true;
 
+        // Start progress simulation
+        simulateProgress();
+
         // Create FormData to handle file upload
         const formData = new FormData();
         formData.append("target_name", document.getElementById("target_name").value);
@@ -539,24 +739,8 @@
         }
 
         try {
-          const response = await fetch("/api/generate", {
-            method: "POST",
-            body: formData, // Don't set Content-Type header - browser will set it with boundary
-          });
-
-          const data = await response.json();
-
-          if (!response.ok) {
-            throw new Error(data.error || "Failed to generate email");
-          }
-
-          // Store current email and thread info
-          currentEmail = data.email;
-          currentThreadId = data.thread_id;
-          awaitingReview = data.awaiting_review;
-
-          // Display results
-          displayResults(data);
+          // Use streaming instead of regular fetch
+          await handleStreamingGeneration(formData);
         } catch (error) {
           showAlert(error.message, "error");
         } finally {
@@ -564,6 +748,229 @@
           generateBtn.disabled = false;
         }
       });
+
+      async function handleStreamingGeneration(formData) {
+        return new Promise((resolve, reject) => {
+          // Create a hidden form to send FormData via POST for SSE
+          const form = document.createElement('form');
+          form.method = 'POST';
+          form.action = '/api/generate-stream';
+          form.style.display = 'none';
+          
+          // Convert FormData to form fields
+          for (let [key, value] of formData.entries()) {
+            const input = document.createElement('input');
+            if (value instanceof File) {
+              input.type = 'file';
+              // Create a new FileList with the file
+              const dt = new DataTransfer();
+              dt.items.add(value);
+              input.files = dt.files;
+            } else {
+              input.type = 'hidden';
+              input.value = value;
+            }
+            input.name = key;
+            form.appendChild(input);
+          }
+          
+          document.body.appendChild(form);
+          
+          // Submit form in hidden iframe to get streaming response
+          const iframe = document.createElement('iframe');
+          iframe.style.display = 'none';
+          iframe.name = 'stream-frame';
+          form.target = 'stream-frame';
+          document.body.appendChild(iframe);
+          
+          // Use EventSource with POST data (alternative approach)
+          // Since EventSource doesn't support POST, we'll use fetch with stream reader
+          fetch('/api/generate-stream', {
+            method: 'POST',
+            body: formData
+          }).then(response => {
+            if (!response.ok) {
+              throw new Error('Stream failed');
+            }
+            
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let buffer = '';
+            
+            function readStream() {
+              return reader.read().then(({ done, value }) => {
+                if (done) {
+                  resolve();
+                  return;
+                }
+                
+                buffer += decoder.decode(value, { stream: true });
+                const lines = buffer.split('\n');
+                buffer = lines.pop(); // Keep incomplete line in buffer
+                
+                for (const line of lines) {
+                  if (line.startsWith('data: ')) {
+                    try {
+                      const data = JSON.parse(line.slice(6));
+                      handleStreamData(data);
+                    } catch (e) {
+                      console.warn('Failed to parse SSE data:', line);
+                    }
+                  }
+                }
+                
+                return readStream();
+              });
+            }
+            
+            return readStream();
+          }).catch(reject).finally(() => {
+            // Cleanup
+            document.body.removeChild(form);
+            document.body.removeChild(iframe);
+          });
+        });
+      }
+
+      let streamingEmailBody = '';
+      let currentStreamData = null;
+
+      function handleStreamData(data) {
+        console.log('Stream data:', data);
+        
+        if (data.error) {
+          showAlert(data.error, 'error');
+          return;
+        }
+        
+        switch (data.status) {
+          case 'parsing_proposal':
+            document.getElementById('loading-message').textContent = 'Parsing proposal document...';
+            break;
+            
+          case 'proposal_parsed':
+            document.getElementById('loading-message').textContent = data.message;
+            break;
+            
+          case 'research_started':
+            document.getElementById('loading-message').textContent = 'Researching target...';
+            setStepActive('linkedin');
+            break;
+            
+          case 'email_start':
+            // Complete all steps except email
+            setStepCompleted('linkedin');
+            setStepCompleted('website'); 
+            setStepCompleted('documents');
+            setStepActive('email');
+            
+            document.getElementById('loading-message').textContent = 'Generating personalized email...';
+            streamingEmailBody = '';
+            
+            // Show email subject immediately
+            document.getElementById("email-subject").textContent = "Subject: " + data.subject;
+            
+            // Clear email body for streaming
+            const emailBodyEl = document.getElementById("email-body");
+            emailBodyEl.textContent = '';
+            emailBodyEl.style.whiteSpace = 'pre-wrap';
+            
+            // Show result section but hide other content initially
+            result.style.display = "block";
+            result.scrollIntoView({ behavior: "smooth" });
+            break;
+            
+          case 'email_char':
+            // Add character to streaming email
+            streamingEmailBody += data.char;
+            document.getElementById("email-body").textContent = streamingEmailBody + '|'; // Add cursor
+            
+            // Auto-scroll to bottom if user hasn't scrolled up
+            const emailEl = document.getElementById("email-body");
+            if (emailEl.scrollTop >= emailEl.scrollHeight - emailEl.clientHeight - 50) {
+              emailEl.scrollTop = emailEl.scrollHeight;
+            }
+            break;
+            
+          case 'complete':
+            // Remove cursor and complete
+            document.getElementById("email-body").textContent = streamingEmailBody;
+            setStepCompleted('email');
+            document.getElementById('loading-message').textContent = 'Complete!';
+            
+            // Store data for other functions
+            currentStreamData = data;
+            currentEmail = { subject: data.subject || 'Personalized Outreach', body: streamingEmailBody };
+            currentThreadId = data.thread_id;
+            awaitingReview = data.awaiting_review;
+            
+            // Complete progress and show full results
+            completeAllSteps();
+            displayStreamResults(data);
+            break;
+        }
+      }
+
+      function displayStreamResults(data) {
+        // Update metrics
+        document.getElementById("score").textContent =
+          (data.personalization_score * 100).toFixed(0) + "%";
+        document.getElementById("docs-found").textContent =
+          data.research_summary.docs_found;
+
+        let sources = 0;
+        if (data.research_summary.linkedin_found) sources++;
+        if (data.research_summary.website_scraped) sources++;
+        document.getElementById("data-sources").textContent = sources;
+
+        // Display insights
+        const insightsDiv = document.getElementById("insights");
+        insightsDiv.innerHTML = "";
+
+        if (data.insights.pain_points && data.insights.pain_points.length > 0) {
+          const painSection = document.createElement("div");
+          painSection.className = "insight-section";
+          painSection.innerHTML = "<h4>🎯 Identified Pain Points</h4>";
+          const painList = document.createElement("ul");
+          painList.className = "insight-list";
+          data.insights.pain_points.forEach((point) => {
+            const li = document.createElement("li");
+            li.textContent = point;
+            painList.appendChild(li);
+          });
+          painSection.appendChild(painList);
+          insightsDiv.appendChild(painSection);
+        }
+
+        if (data.insights.talking_points && data.insights.talking_points.length > 0) {
+          const talkingSection = document.createElement("div");
+          talkingSection.className = "insight-section";
+          talkingSection.innerHTML = "<h4>💡 Talking Points</h4>";
+          const talkingList = document.createElement("ul");
+          talkingList.className = "insight-list";
+          data.insights.talking_points.forEach((point) => {
+            const li = document.createElement("li");
+            li.textContent = point;
+            talkingList.appendChild(li);
+          });
+          talkingSection.appendChild(talkingList);
+          insightsDiv.appendChild(talkingSection);
+        }
+
+        // Update iteration badge  
+        iterationBadge.textContent = 'Draft 1';
+
+        // Show appropriate section based on approval status
+        if (data.awaiting_review) {
+          feedbackSection.style.display = "block";
+          sendSection.style.display = "none";
+          feedbackInputGroup.classList.remove("active");
+          feedbackInput.value = "";
+        } else {
+          feedbackSection.style.display = "none";
+          sendSection.style.display = "block";
+        }
+      }
 
       function displayResults(data) {
         // Update metrics
@@ -664,6 +1071,14 @@
         requestChangeBtn.disabled = true;
         requestChangeBtn.textContent = "Processing...";
         loading.style.display = "block";
+        
+        // Show simplified progress for regeneration (skip to email step)
+        resetProgress();
+        setStepCompleted('linkedin');
+        setStepCompleted('website');
+        setStepCompleted('documents');
+        setStepActive('email');
+        document.getElementById('loading-message').textContent = 'Regenerating email with your feedback...';
 
         try {
           const response = await fetch("/api/feedback", {
@@ -686,6 +1101,11 @@
 
           // Update with new email
           currentEmail = data.email;
+          
+          // Complete progress
+          setStepCompleted('email');
+          document.getElementById('loading-message').textContent = 'Complete!';
+          
           showAlert("✅ Email regenerated based on your feedback!", "success");
           
           // Update display

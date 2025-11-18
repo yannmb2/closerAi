@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  closer-ai:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: closer-ai-prod
+    ports:
+      - "80:5000"
+    environment:
+      - FLASK_ENV=production
+      - PYTHONUNBUFFERED=1
+      - REDIS_URL=redis://redis:6379/0
+    volumes:
+      - ./logs:/app/logs:rw
+    restart: always
+    depends_on:
+      - redis
+    networks:
+      - closer-ai-network
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '0.5'
+
+  redis:
+    image: redis:7-alpine
+    container_name: closer-ai-redis-prod
+    restart: always
+    volumes:
+      - redis_data:/data
+    networks:
+      - closer-ai-network
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: '0.1'
+
+  # Nginx reverse proxy (optional)
+  nginx:
+    image: nginx:alpine
+    container_name: closer-ai-nginx
+    ports:
+      - "443:443"
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - closer-ai
+    networks:
+      - closer-ai-network
+    restart: always
+
+networks:
+  closer-ai-network:
+    driver: bridge
+
+volumes:
+  redis_data:

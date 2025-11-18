@@ -3,8 +3,10 @@ Simple Flask web interface for CloserAI with Human-in-the-Loop.
 Run: python app.py
 Then open: http://localhost:5000
 """
-from flask import Flask, render_template, request, jsonify, session
+from flask import Flask, render_template, request, jsonify, session, Response
 import asyncio
+import json
+import time
 from src.workflow.outreach_workflow import OutreachWorkflow
 from src.tools.email_sender import EmailSender
 from src.tools.document_parser import DocumentParser
@@ -30,6 +32,127 @@ doc_parser = DocumentParser()
 def index():
     """Render the main page."""
     return render_template('index.html')
+
+
+@app.route('/api/generate-stream', methods=['POST'])
+def generate_email_stream():
+    """Generate personalized outreach email with real-time streaming."""
+    
+    # Extract all form data while in request context
+    try:
+        if 'proposal_file' not in request.files:
+            return Response(
+                f"data: {json.dumps({'error': 'No proposal file provided'})}\n\n",
+                mimetype='text/event-stream'
+            )
+        
+        target_name = request.form.get('target_name')
+        target_company = request.form.get('target_company')
+        linkedin_url = request.form.get('linkedin_url') or None
+        website_url = request.form.get('website_url') or None
+        connection_context = request.form.get('connection_context') or None
+        proposal_file = request.files.get('proposal_file')
+        
+        if not all([target_name, target_company, connection_context, proposal_file]):
+            return Response(
+                f"data: {json.dumps({'error': 'Missing required fields'})}\n\n",
+                mimetype='text/event-stream'
+            )
+        
+        # Read file content while in request context
+        file_content = proposal_file.read()
+        filename = proposal_file.filename
+        
+    except Exception as e:
+        logger.error(f"Error extracting form data: {e}")
+        return Response(
+            f"data: {json.dumps({'error': 'Invalid form data'})}\n\n",
+            mimetype='text/event-stream'
+        )
+    
+    def generate():
+        try:
+            # Parse proposal file
+            yield f"data: {json.dumps({'status': 'parsing_proposal', 'message': 'Parsing uploaded proposal...'})}\n\n"
+            
+            proposal_text = doc_parser.parse_file(file_content, filename)
+            proposal_content = doc_parser.summarize_proposal(proposal_text)
+            
+            yield f"data: {json.dumps({'status': 'proposal_parsed', 'message': f'Proposal parsed ({len(proposal_content)} characters)'})}\n\n"
+            
+            # Prepare workflow input
+            workflow_input = {
+                'target_name': target_name,
+                'target_company': target_company,
+                'linkedin_url': linkedin_url,
+                'website_url': website_url,
+                'connection_context': connection_context,
+                'proposal_content': proposal_content,
+            }
+            
+            yield f"data: {json.dumps({'status': 'research_started', 'message': 'Starting research phase...'})}\n\n"
+            
+            # Create workflow
+            workflow = OutreachWorkflow()
+            
+            # Run workflow
+            loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(loop)
+            result = loop.run_until_complete(workflow.run(workflow_input))
+            loop.close()
+            
+            if result.get('error'):
+                yield f"data: {json.dumps({'error': result['error']})}\n\n"
+                return
+            
+            # Store workflow for continuation (needed for feedback endpoint)
+            thread_id = result.get('thread_id')
+            if thread_id:
+                workflows[thread_id] = workflow
+                logger.info(f"✅ Stored workflow for thread {thread_id} in workflows dict")
+            else:
+                logger.error("❌ No thread_id in result - feedback won't work!")
+                
+            # Stream final email with typing effect
+            email_body = result.get('final_email') or result.get('email_draft') or ''
+            email_subject = result.get('final_subject') or result.get('email_subject') or 'Personalized Outreach'
+            
+            yield f"data: {json.dumps({'status': 'email_start', 'subject': email_subject})}\n\n"
+            
+            # Stream email character by character
+            for i, char in enumerate(email_body):
+                yield f"data: {json.dumps({'status': 'email_char', 'char': char, 'position': i})}\n\n"
+                # Moderate typing effect - visible but not too slow
+                time.sleep(0.035)  # 35ms between characters for clear typewriter effect
+            
+            # Send completion data
+            completion_data = {
+                'status': 'complete',
+                'thread_id': result.get('thread_id'),
+                'subject': email_subject,  # Include subject for frontend
+                'awaiting_review': result.get('awaiting_human_review', False),
+                'personalization_score': result.get('personalization_score', 0),
+                'research_summary': {
+                    'linkedin_found': bool(result.get('linkedin_data')),
+                    'website_scraped': bool(result.get('website_content')),
+                    'docs_found': len(result.get('proposal_matches', []))
+                },
+                'insights': {
+                    'pain_points': result.get('pain_points', []),
+                    'talking_points': result.get('talking_points', [])
+                }
+            }
+            yield f"data: {json.dumps(completion_data)}\n\n"
+            
+        except Exception as e:
+            logger.error(f"Streaming error: {e}")
+            yield f"data: {json.dumps({'error': str(e)})}\n\n"
+    
+    response = Response(generate(), mimetype='text/event-stream')
+    response.headers['Cache-Control'] = 'no-cache'
+    response.headers['Connection'] = 'keep-alive'
+    response.headers['X-Accel-Buffering'] = 'no'  # Disable nginx buffering
+    return response
 
 
 @app.route('/api/generate', methods=['POST'])
@@ -131,7 +254,7 @@ def generate_email():
             'research_summary': {
                 'linkedin_found': bool(result.get('linkedin_data')),
                 'website_scraped': bool(result.get('website_content')),
-                'docs_found': len(result.get('product_matches', []))
+                'docs_found': len(result.get('proposal_matches', []))  # Show proposal matches, not product
             },
             'insights': {
                 'pain_points': result.get('pain_points', []),
@@ -158,10 +281,16 @@ def submit_feedback():
         feedback = data.get('feedback', '')
         approved = data.get('approved', False)
         
+        logger.info(f"📥 Feedback request for thread {thread_id}, approved: {approved}")
+        logger.info(f"🔍 Current workflows in memory: {list(workflows.keys())}")
+        
         # Get workflow instance
         workflow = workflows.get(thread_id)
         if not workflow:
-            return jsonify({'error': 'Workflow session not found. Please regenerate the email.'}), 404
+            # Try to create a new workflow instance as fallback
+            logger.warning(f"Workflow not found for thread {thread_id}, creating new instance")
+            workflow = OutreachWorkflow()
+            workflows[thread_id] = workflow
         
         logger.info(f"Processing feedback for thread {thread_id}. Approved: {approved}")
         
@@ -197,7 +326,7 @@ def submit_feedback():
             'research_summary': {
                 'linkedin_found': bool(result.get('linkedin_data')),
                 'website_scraped': bool(result.get('website_content')),
-                'docs_found': len(result.get('product_matches', []))
+                'docs_found': len(result.get('proposal_matches', []))  # Show proposal matches
             },
             'insights': {
                 'pain_points': result.get('pain_points', []),

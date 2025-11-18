@@ -282,42 +282,65 @@ class OutreachWorkflow:
                 raise ValueError(f"No workflow found for thread_id: {thread_id}")
             
             logger.info(f"Current state next node: {snapshot.next}")
+            logger.info(f"Current state keys: {list(snapshot.values.keys()) if snapshot.values else 'None'}")
             
             # Prepare update with human feedback
             current_iteration = snapshot.values.get("feedback_iteration", 0)
             
+            # CRITICAL: Ensure we have all required state data for continuation
+            state_update = {
+                "human_feedback": feedback if not approved else None,
+                "human_approved": approved,
+                "awaiting_human_review": False,
+                "feedback_iteration": current_iteration + 1 if not approved else current_iteration,
+            }
+            
+            # Preserve critical state fields that might have been lost during interruption
+            required_fields = ["target_name", "target_company", "proposal_content", "thread_id"]
+            current_state = snapshot.values
+            
+            for field in required_fields:
+                if not current_state.get(field):
+                    logger.error(f"Missing critical field {field} - workflow cannot continue properly")
+                    # Try to reconstruct from thread_id if possible
+                    if field == "thread_id" and not current_state.get("thread_id"):
+                        state_update["thread_id"] = thread_id
+                        logger.info(f"Restored thread_id: {thread_id}")
+            
+            logger.info(f"State update: {state_update}")
+            
             # Update the state with feedback
-            await self.graph.aupdate_state(
-                config,
-                {
-                    "human_feedback": feedback if not approved else None,
-                    "human_approved": approved,
-                    "awaiting_human_review": False,
-                    "feedback_iteration": current_iteration + 1 if not approved else current_iteration,
-                }
-            )
+            await self.graph.aupdate_state(config, state_update)
             
             # Resume the workflow from where it was interrupted
-            final_state = None
+            # The workflow should continue from human_review node, not restart from research
             async for event in self.graph.astream(None, config):
                 logger.info(f"Workflow event: {list(event.keys())}")
-                # Get the last state
-                for node_name, node_state in event.items():
-                    if node_state:
-                        final_state = node_state
+                # Log the actual event content for debugging
+                for node_name, node_result in event.items():
+                    if isinstance(node_result, dict) and 'current_step' in node_result:
+                        logger.info(f"Node {node_name} executed step: {node_result['current_step']}")
             
-            # Get the final state
-            if final_state is None:
-                snapshot = await self.graph.aget_state(config)
-                final_state = snapshot.values if snapshot else {}
+            # CRITICAL: Get the full merged state from checkpoint, not partial node updates
+            snapshot = await self.graph.aget_state(config)
+            final_state = snapshot.values if snapshot else {}
+            
+            # Log what we're getting for debugging
+            logger.info(f"✅ Final state has proposal_matches: {len(final_state.get('proposal_matches', []))}")
+            logger.info(f"✅ Final state has talking_points: {len(final_state.get('talking_points', []))}")
+            logger.info(f"✅ Final state has personalization_score: {final_state.get('personalization_score')}")
             
             logger.info("Workflow continued successfully")
             final_state["thread_id"] = thread_id
             return final_state
             
-        except Exception as e:
-            logger.error(f"Error continuing workflow: {str(e)}")
+        except (ValueError, KeyError) as e:
+            logger.error(f"State or configuration error continuing workflow: {str(e)}")
             import traceback
             logger.error(f"Traceback: {traceback.format_exc()}")
-            return {"error": str(e)}
             return {"error": str(e), "thread_id": thread_id}
+        except Exception as e:
+            logger.error(f"Unexpected error continuing workflow: {str(e)}")
+            import traceback
+            logger.error(f"Traceback: {traceback.format_exc()}")
+            return {"error": f"Unexpected error: {str(e)}", "thread_id": thread_id}
