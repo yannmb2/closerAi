@@ -1,0 +1,5 @@
+# Ultra minimal requirements for basic functionality
+Flask==3.0.0
+requests==2.32.3
+python-dotenv==1.0.1
+loguru==0.7.2

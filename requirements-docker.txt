@@ -1,0 +1,29 @@
+# Core Flask and web dependencies
+Flask==3.0.0
+Flask-CORS==4.0.0
+
+# Essential AI dependencies with fixed compatible versions
+langchain-core==0.2.38
+langchain-openai==0.1.23
+langgraph==0.2.16
+
+# Essential vector store with compatible versions
+pinecone-client==3.2.2
+
+# Web scraping (lightweight)
+requests==2.32.3
+beautifulsoup4==4.12.3
+
+# Essential data processing
+pydantic==2.8.2
+pydantic-settings==2.3.4
+
+# Document processing (minimal)
+pypdf==4.2.0
+
+# Logging and environment
+python-dotenv==1.0.1
+loguru==0.7.2
+
+# For production deployment
+gunicorn==21.2.0
