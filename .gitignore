@@ -1,6 +1,9 @@
 # Environment variables
 .env
 
+# Test files with sensitive data
+test_smtp.py
+
 # Documentation (exclude all .md except README.md)
 *.md
 !README.md
